@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenapa Unit Test Itu Penting — Unit Testing Mastery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--green:#059669;--purple:#7c3aed;--dark:#0f172a;--gray:#64748b;--red:#dc2626;--orange:#ea580c;--bg:#f8fafc;--card:#fff;--border:#e2e8f0}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);line-height:1.7}
+.topnav{background:var(--dark);padding:14px 32px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.topnav a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+.topnav a:hover{color:#fff}
+.topnav .sep{color:rgba(255,255,255,.3)}
+.topnav .cur{color:#fff;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:2.2rem;font-weight:800;margin-bottom:8px}
+h2{font-size:1.5rem;font-weight:700;margin:40px 0 16px;padding-top:24px;border-top:2px solid var(--border)}
+h3{font-size:1.15rem;font-weight:600;margin:24px 0 10px}
+p{margin-bottom:16px;color:#334155}
+.lead{font-size:1.1rem;color:var(--gray);margin-bottom:32px}
+.badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+pre{background:var(--dark);color:#e2e8f0;border-radius:12px;padding:24px;overflow-x:auto;margin:16px 0 24px;font-family:'JetBrains Mono',monospace;font-size:.85rem;line-height:1.8}
+.kw{color:#93c5fd}.ty{color:#67e8f9}.st{color:#86efac}.cm{color:#64748b;font-style:italic}.an{color:#fdba74}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px 24px;margin:20px 0}
+.warn{background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:20px 24px;margin:20px 0}
+.ok{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:12px;padding:20px 24px;margin:20px 0}
+.err{background:#fef2f2;border:1px solid #fca5a5;border-radius:12px;padding:20px 24px;margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th{background:var(--dark);color:#fff;padding:12px 16px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
+td{padding:12px 16px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0;padding:24px;background:var(--card);border:1px solid var(--border);border-radius:16px;justify-content:center}
+.fbox{padding:12px 20px;border-radius:10px;font-weight:600;font-size:.9rem;text-align:center;border:2px solid}
+.farr{color:var(--gray);font-size:1.2rem}
+.icon-row{display:flex;gap:20px;margin:20px 0;flex-wrap:wrap}
+.icon-card{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center}
+.icon-card .emoji{font-size:2.5rem;margin-bottom:12px}
+.icon-card h4{font-size:1rem;margin-bottom:6px}
+.icon-card p{font-size:.9rem;color:var(--gray);margin:0}
+.cost-bar{height:40px;border-radius:8px;display:flex;align-items:center;padding:0 16px;font-weight:600;font-size:.85rem;color:#fff;margin:8px 0}
+.watermark{position:fixed;bottom:24px;right:28px;opacity:.06;filter:invert(1);pointer-events:none;z-index:50;width:20vw;min-width:180px;height:auto}
+@media print{.watermark{position:fixed;bottom:10px;right:10px;opacity:.1}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">&larr; Kembali ke Slides</a>
+  <span class="sep">/</span>
+  <span class="cur">Module 1: Kenapa Unit Test Itu Penting</span>
+</nav>
+
+<main>
+  <div class="badge" style="background:rgba(37,99,235,.1);color:var(--blue);border:1px solid rgba(37,99,235,.2)">Module 1</div>
+  <h1>Kenapa Unit Test Itu Penting?</h1>
+  <p class="lead">Memahami fondasi dan motivasi di balik unit testing — dari perspektif Backend, Frontend, dan Mobile developer.</p>
+
+  <!-- SECTION: Apa Itu Unit Test -->
+  <h2>Apa Itu Unit Test?</h2>
+  <p><strong>Unit test</strong> adalah tes otomatis yang memvalidasi bahwa <strong>satu unit kecil</strong> dari kode kita (biasanya satu method atau function) bekerja <strong>sesuai yang diharapkan</strong>.</p>
+
+  <div class="info">
+    <strong>Analogi Membangun Rumah</strong><br>
+    Sebelum rumah ditempati, setiap komponen harus dicek satu per satu: keran air bisa mengalir? Saklar listrik menyala? Kunci pintu bisa mengunci? Baru setelah <em>semua komponen</em> lolos pengecekan individual, rumah dinyatakan layak huni.<br><br>
+    <strong>Unit test = pengecekan individual per komponen.</strong>
+  </div>
+
+  <div class="flow">
+    <div class="fbox" style="background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.3);color:var(--blue)">Satu Method</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(234,88,12,.08);border-color:rgba(234,88,12,.3);color:var(--orange)">Jalankan Test</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.3);color:var(--green)">PASS / FAIL</div>
+  </div>
+
+  <p>Yang membedakan unit test dari jenis test lain:</p>
+  <table>
+    <thead><tr><th>Jenis Test</th><th>Scope</th><th>Kecepatan</th><th>Dependency</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Unit Test</strong></td><td>1 method/function</td><td>Milidetik</td><td>Tidak ada (di-mock)</td></tr>
+      <tr><td>Integration Test</td><td>Beberapa komponen</td><td>Detik</td><td>Database, API</td></tr>
+      <tr><td>E2E Test</td><td>Seluruh aplikasi</td><td>Menit</td><td>Semua sistem</td></tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION: 5 Alasan -->
+  <h2 id="alasan">5 Alasan Wajib Punya Unit Test</h2>
+
+  <div class="icon-row">
+    <div class="icon-card">
+      <div class="emoji">&#128027;</div>
+      <h4>1. Catch Bugs Early</h4>
+      <p>Temukan bug sebelum sampai ke production</p>
+    </div>
+    <div class="icon-card">
+      <div class="emoji">&#128214;</div>
+      <h4>2. Living Documentation</h4>
+      <p>Test = dokumentasi yang selalu up-to-date</p>
+    </div>
+    <div class="icon-card">
+      <div class="emoji">&#128170;</div>
+      <h4>3. Refactor Fearlessly</h4>
+      <p>Ubah code dengan percaya diri</p>
+    </div>
+  </div>
+  <div class="icon-row">
+    <div class="icon-card">
+      <div class="emoji">&#9889;</div>
+      <h4>4. Faster Feedback</h4>
+      <p>2 detik tahu hasilnya</p>
+    </div>
+    <div class="icon-card">
+      <div class="emoji">&#128737;</div>
+      <h4>5. CI/CD Quality Gate</h4>
+      <p>Pipeline otomatis tolak code buruk</p>
+    </div>
+  </div>
+
+  <h3>Alasan #1 — Catch Bugs Early: Harga Sebuah Bug</h3>
+  <p>Semakin lambat bug ditemukan, semakin mahal biaya perbaikannya:</p>
+  <div class="card">
+    <div class="cost-bar" style="width:15%;background:var(--green)">Development &mdash; $1</div>
+    <div class="cost-bar" style="width:30%;background:var(--blue)">QA Testing &mdash; $10</div>
+    <div class="cost-bar" style="width:60%;background:var(--orange)">Staging &mdash; $100</div>
+    <div class="cost-bar" style="width:100%;background:var(--red)">Production &mdash; $1,000+</div>
+    <p style="margin-top:16px;margin-bottom:0;font-size:.9rem;color:var(--gray)">Unit test menangkap bug di tahap <strong style="color:var(--green)">Development</strong> — biaya paling murah.</p>
+  </div>
+
+  <h3>Alasan #2 — Living Documentation</h3>
+  <p>Comment dan wiki bisa outdated. Test <strong>tidak bisa bohong</strong> — kalau test pass, berarti code memang berperilaku seperti yang dideskripsikan test tersebut.</p>
+  <div class="grid-2">
+    <div class="err">
+      <strong>Tanpa Test (Documentation biasa)</strong><br>
+      <code>// method ini menghitung diskon 10%</code><br>
+      <em style="font-size:.85rem">Tapi apakah benar 10%? Siapa yang terakhir update comment ini? Kapan?</em>
+    </div>
+    <div class="ok">
+      <strong>Dengan Test (Living Documentation)</strong><br>
+      <code>assertEquals(90.0, calculateDiscount(100.0, 10))</code><br>
+      <em style="font-size:.85rem">Test ini PASTI benar, karena kalau salah dia akan FAIL.</em>
+    </div>
+  </div>
+
+  <h3>Alasan #3 — Refactor Fearlessly</h3>
+  <div class="grid-2">
+    <div class="err">
+      <strong>Tanpa Test</strong><br>
+      Refactor &rarr; Manual testing &rarr; "Kayaknya aman" &rarr; Deploy &rarr; Bug di production &#128561;
+    </div>
+    <div class="ok">
+      <strong>Dengan Test</strong><br>
+      Refactor &rarr; Run test &rarr; Semua hijau &rarr; Deploy with confidence &#128526;
+    </div>
+  </div>
+
+  <h3>Alasan #4 — Faster Feedback Loop</h3>
+  <div class="card">
+    <p style="margin-bottom:12px"><strong>Tanpa Unit Test:</strong></p>
+    <div class="flow" style="padding:12px;margin:8px 0;background:var(--bg)">
+      <div class="fbox" style="border-color:var(--border);font-size:.8rem">Tulis Code</div>
+      <div class="farr">&rarr;</div>
+      <div class="fbox" style="border-color:var(--border);font-size:.8rem">Build App</div>
+      <div class="farr">&rarr;</div>
+      <div class="fbox" style="border-color:var(--border);font-size:.8rem">Start Server</div>
+      <div class="farr">&rarr;</div>
+      <div class="fbox" style="border-color:var(--border);font-size:.8rem">Open Browser</div>
+      <div class="farr">&rarr;</div>
+      <div class="fbox" style="border-color:var(--border);font-size:.8rem">Test Manual</div>
+    </div>
+    <p style="color:var(--red);font-weight:600;margin-bottom:20px">Total: 2-5 menit per iterasi</p>
+
+    <p style="margin-bottom:12px"><strong>Dengan Unit Test:</strong></p>
+    <div class="flow" style="padding:12px;margin:8px 0;background:var(--bg)">
+      <div class="fbox" style="border-color:var(--green);color:var(--green);font-size:.8rem">Tulis Code</div>
+      <div class="farr">&rarr;</div>
+      <div class="fbox" style="border-color:var(--green);color:var(--green);font-size:.8rem">Run Test</div>
+      <div class="farr">&rarr;</div>
+      <div class="fbox" style="border-color:var(--green);color:var(--green);font-size:.8rem">PASS/FAIL</div>
+    </div>
+    <p style="color:var(--green);font-weight:600;margin-bottom:0">Total: 2-5 detik per iterasi</p>
+  </div>
+
+  <h3>Alasan #5 — CI/CD Quality Gate</h3>
+  <div class="flow">
+    <div class="fbox" style="background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.3);color:var(--blue);font-size:.85rem">Developer Push Code</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(234,88,12,.08);border-color:rgba(234,88,12,.3);color:var(--orange);font-size:.85rem">CI Pipeline Runs Tests</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.3);color:var(--green);font-size:.85rem">All Pass? &rarr; Deploy</div>
+  </div>
+  <div class="flow">
+    <div class="fbox" style="background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.3);color:var(--blue);font-size:.85rem">Developer Push Code</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(234,88,12,.08);border-color:rgba(234,88,12,.3);color:var(--orange);font-size:.85rem">CI Pipeline Runs Tests</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.3);color:var(--red);font-size:.85rem">Test Fail? &rarr; BLOCKED</div>
+  </div>
+  <p>Pipeline CI/CD secara otomatis menjalankan semua test setiap kali ada push. Code yang gagal test <strong>tidak bisa masuk ke production</strong>. Ini adalah safety net terakhir.</p>
+
+  <!-- SECTION: Unit Test di Berbagai Role -->
+  <h2>Unit Test di Berbagai Role</h2>
+  <p>Konsep unit test sama, hanya tools dan target yang berbeda:</p>
+  <table>
+    <thead><tr><th>Role</th><th>Framework</th><th>Yang Di-test</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Backend</strong><br><span style="font-size:.8rem;color:var(--gray)">Java / Spring Boot</span></td>
+        <td>JUnit 5 + Mockito</td>
+        <td>Controller, Service, Repository</td>
+      </tr>
+      <tr>
+        <td><strong>Frontend</strong><br><span style="font-size:.8rem;color:var(--gray)">React / Angular / Vue</span></td>
+        <td>Jest, Vitest, Testing Library</td>
+        <td>Components, Hooks, Utils</td>
+      </tr>
+      <tr>
+        <td><strong>Mobile</strong><br><span style="font-size:.8rem;color:var(--gray)">Android / iOS / Flutter</span></td>
+        <td>JUnit, XCTest, flutter_test</td>
+        <td>ViewModel, UseCase, Repository</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="info">
+    <strong>Insight:</strong> Apapun role-mu, pola unit test selalu sama — <strong>Arrange, Act, Assert</strong>. Yang berbeda hanya framework dan target yang di-test. Kuasai konsepnya, tools bisa dipelajari nanti.
+  </div>
+
+  <div style="margin-top:40px;padding-top:24px;border-top:2px solid var(--border);text-align:center">
+    <a href="index.html" style="color:var(--blue);text-decoration:none;font-weight:600">&larr; Kembali ke Slides</a>
+    &nbsp;&nbsp;&nbsp;
+    <a href="detail-aaa-pattern.html" style="color:var(--blue);text-decoration:none;font-weight:600">Selanjutnya: AAA Pattern &rarr;</a>
+  </div>
+</main>
+<img src="indivara-logo.png" alt="Indivara" class="watermark">
+</body>
+</html>

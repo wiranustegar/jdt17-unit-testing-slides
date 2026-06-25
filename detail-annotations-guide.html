@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Anotasi — Unit Testing Mastery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--green:#059669;--purple:#7c3aed;--dark:#0f172a;--gray:#64748b;--red:#dc2626;--orange:#ea580c;--bg:#f8fafc;--card:#fff;--border:#e2e8f0}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);line-height:1.7}
+.topnav{background:var(--dark);padding:14px 32px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.topnav a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+.topnav a:hover{color:#fff}
+.topnav .sep{color:rgba(255,255,255,.3)}
+.topnav .cur{color:#fff;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:2.2rem;font-weight:800;margin-bottom:8px}
+h2{font-size:1.5rem;font-weight:700;margin:40px 0 16px;padding-top:24px;border-top:2px solid var(--border)}
+h3{font-size:1.15rem;font-weight:600;margin:24px 0 10px}
+p{margin-bottom:16px;color:#334155}
+.lead{font-size:1.1rem;color:var(--gray);margin-bottom:32px}
+.badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+pre{background:var(--dark);color:#e2e8f0;border-radius:12px;padding:24px;overflow-x:auto;margin:16px 0 24px;font-family:'JetBrains Mono',monospace;font-size:.84rem;line-height:1.8;position:relative}
+pre .label{position:absolute;top:8px;right:12px;font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:6px;letter-spacing:.5px}
+.kw{color:#93c5fd}.ty{color:#67e8f9}.st{color:#86efac}.cm{color:#64748b;font-style:italic}.an{color:#fdba74}.fn{color:#fde68a}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px 24px;margin:20px 0}
+.warn{background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:20px 24px;margin:20px 0}
+.ok{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:12px;padding:20px 24px;margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th{background:var(--dark);color:#fff;padding:12px 16px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
+td{padding:12px 16px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.anno-card{background:var(--card);border:1px solid var(--border);border-radius:16px;margin:20px 0;overflow:hidden}
+.anno-header{padding:16px 24px;font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.anno-header code{font-size:1rem;font-family:'JetBrains Mono',monospace}
+.anno-body{padding:0 24px 20px;font-size:.95rem}
+.anno-body .origin{font-size:.85rem;padding:6px 14px;border-radius:8px;margin-bottom:12px;display:inline-block;font-family:'JetBrains Mono',monospace}
+.anno-body ul{padding-left:20px;margin:8px 0}
+.anno-body li{padding:3px 0}
+.section-label{display:inline-block;padding:8px 20px;border-radius:10px;font-size:.85rem;font-weight:700;letter-spacing:1px;margin-bottom:8px}
+.watermark{position:fixed;bottom:24px;right:28px;opacity:.06;filter:invert(1);pointer-events:none;z-index:50;width:20vw;min-width:180px;height:auto}
+@media print{.watermark{position:fixed;bottom:10px;right:10px;opacity:.1}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">&larr; Kembali ke Slides</a>
+  <span class="sep">/</span>
+  <span class="cur">Panduan Lengkap Anotasi</span>
+</nav>
+
+<main>
+  <div class="badge" style="background:rgba(37,99,235,.1);color:var(--blue);border:1px solid rgba(37,99,235,.2)">Referensi</div>
+  <h1>Panduan Lengkap Anotasi</h1>
+  <p class="lead">Setiap anotasi (<code>@NamaAnotasi</code>) yang dipakai di materi ini dijelaskan secara detail: <strong>dari library apa</strong>, <strong>fungsinya apa</strong>, dan <strong>contoh penggunaannya</strong>.</p>
+
+  <div class="info">
+    <strong>Apa itu Anotasi?</strong><br>
+    Anotasi (<code>@Annotation</code>) adalah <strong>metadata</strong> yang ditempelkan pada class, method, atau field untuk memberikan instruksi khusus ke framework (Spring, JUnit, Mockito). Anotasi <strong>tidak mengubah logic</strong> code, tapi memberitahu framework apa yang harus dilakukan.<br><br>
+    Analogi: Anotasi seperti <strong>stiker label</strong> di kotak barang. Stiker tidak mengubah isi kotak, tapi memberitahu kurir cara menangani kotak tersebut ("FRAGILE", "THIS SIDE UP").
+  </div>
+
+  <!-- ==================== PRODUCTION CODE ANNOTATIONS ==================== -->
+  <h2 style="border-top:none;padding-top:0">Bagian A: Anotasi Production Code (Spring Framework)</h2>
+  <p>Anotasi-anotasi ini dipakai di <strong>code aplikasi yang sebenarnya</strong> — bukan di test. Kamu perlu memahami ini agar tahu apa yang sedang di-test.</p>
+
+  <!-- @RestController -->
+  <div class="anno-card" style="border-left:4px solid var(--green)">
+    <div class="anno-header" style="background:rgba(5,150,105,.04)">
+      <code style="color:var(--green)">@RestController</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(5,150,105,.08);color:var(--green)">org.springframework.web.bind.annotation.RestController</div>
+      <p><strong>Fungsi:</strong> Menandai class sebagai <strong>REST API Controller</strong>. Artinya class ini akan menerima HTTP request dan mengembalikan data (biasanya JSON) sebagai response — bukan halaman HTML.</p>
+      <p><strong>Penjelasan detail:</strong></p>
+      <ul>
+        <li>Sebenarnya gabungan dari <code>@Controller</code> + <code>@ResponseBody</code></li>
+        <li>Spring otomatis meng-convert return value menjadi JSON menggunakan Jackson</li>
+        <li>Tanpa anotasi ini, Spring tidak tahu bahwa class ini harus handle HTTP request</li>
+      </ul>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@RestController</span>                          <span class="cm">// "Hei Spring, ini controller REST"</span>
+<span class="an">@RequestMapping</span>(<span class="st">"/api/products"</span>)       <span class="cm">// base URL untuk semua endpoint</span>
+<span class="kw">public class</span> <span class="ty">ProductController</span> { ... }</pre>
+    </div>
+  </div>
+
+  <!-- @RequestMapping -->
+  <div class="anno-card" style="border-left:4px solid var(--green)">
+    <div class="anno-header" style="background:rgba(5,150,105,.04)">
+      <code style="color:var(--green)">@RequestMapping</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(5,150,105,.08);color:var(--green)">org.springframework.web.bind.annotation.RequestMapping</div>
+      <p><strong>Fungsi:</strong> Menentukan <strong>base URL path</strong> untuk semua endpoint di controller ini.</p>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@RequestMapping</span>(<span class="st">"/api/products"</span>)
+<span class="cm">// Semua endpoint di class ini akan dimulai dengan /api/products</span>
+<span class="cm">// GET  /api/products      → getAllProducts()</span>
+<span class="cm">// GET  /api/products/1    → getProductById(1)</span>
+<span class="cm">// POST /api/products      → createProduct()</span></pre>
+    </div>
+  </div>
+
+  <!-- @GetMapping, @PostMapping, @DeleteMapping -->
+  <div class="anno-card" style="border-left:4px solid var(--green)">
+    <div class="anno-header" style="background:rgba(5,150,105,.04)">
+      <code style="color:var(--green)">@GetMapping</code> &nbsp; <code style="color:var(--blue)">@PostMapping</code> &nbsp; <code style="color:var(--red)">@DeleteMapping</code> &nbsp; <code style="color:var(--orange)">@PutMapping</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(5,150,105,.08);color:var(--green)">org.springframework.web.bind.annotation.*Mapping</div>
+      <p><strong>Fungsi:</strong> Menandai method untuk merespons <strong>HTTP method tertentu</strong>.</p>
+      <table style="font-size:.9rem">
+        <thead><tr><th>Anotasi</th><th>HTTP Method</th><th>Biasa Digunakan Untuk</th></tr></thead>
+        <tbody>
+          <tr><td><code>@GetMapping</code></td><td>GET</td><td>Ambil data (read)</td></tr>
+          <tr><td><code>@PostMapping</code></td><td>POST</td><td>Buat data baru (create)</td></tr>
+          <tr><td><code>@PutMapping</code></td><td>PUT</td><td>Update data (update)</td></tr>
+          <tr><td><code>@DeleteMapping</code></td><td>DELETE</td><td>Hapus data (delete)</td></tr>
+        </tbody>
+      </table>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@GetMapping</span>(<span class="st">"/{id}"</span>)          <span class="cm">// handle GET /api/products/1</span>
+<span class="kw">public</span> <span class="ty">Product</span> <span class="fn">getById</span>(<span class="an">@PathVariable</span> <span class="ty">Long</span> id) { ... }
+
+<span class="an">@PostMapping</span>                  <span class="cm">// handle POST /api/products</span>
+<span class="kw">public</span> <span class="ty">Product</span> <span class="fn">create</span>(<span class="an">@RequestBody</span> <span class="ty">Product</span> p) { ... }</pre>
+    </div>
+  </div>
+
+  <!-- @PathVariable -->
+  <div class="anno-card" style="border-left:4px solid var(--green)">
+    <div class="anno-header" style="background:rgba(5,150,105,.04)">
+      <code style="color:var(--green)">@PathVariable</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(5,150,105,.08);color:var(--green)">org.springframework.web.bind.annotation.PathVariable</div>
+      <p><strong>Fungsi:</strong> Mengambil nilai dari <strong>URL path</strong> dan memasukkannya ke parameter method.</p>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="cm">// URL:   GET /api/products/42</span>
+<span class="cm">//                         ^^</span>
+<span class="cm">//                         ini di-extract menjadi parameter id</span>
+<span class="an">@GetMapping</span>(<span class="st">"/{id}"</span>)
+<span class="kw">public</span> <span class="ty">Product</span> <span class="fn">getById</span>(<span class="an">@PathVariable</span> <span class="ty">Long</span> id) {
+    <span class="cm">// id = 42</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- @RequestBody -->
+  <div class="anno-card" style="border-left:4px solid var(--green)">
+    <div class="anno-header" style="background:rgba(5,150,105,.04)">
+      <code style="color:var(--green)">@RequestBody</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(5,150,105,.08);color:var(--green)">org.springframework.web.bind.annotation.RequestBody</div>
+      <p><strong>Fungsi:</strong> Mengambil <strong>JSON body</strong> dari HTTP request dan otomatis meng-convert-nya menjadi object Java.</p>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="cm">// Client mengirim JSON:</span>
+<span class="cm">// { "name": "Laptop", "price": 15000000 }</span>
+<span class="cm">//</span>
+<span class="cm">// Spring otomatis convert JSON → object Product</span>
+<span class="an">@PostMapping</span>
+<span class="kw">public</span> <span class="ty">Product</span> <span class="fn">create</span>(<span class="an">@RequestBody</span> <span class="ty">Product</span> product) {
+    <span class="cm">// product.getName() = "Laptop"</span>
+    <span class="cm">// product.getPrice() = 15000000</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- @Valid -->
+  <div class="anno-card" style="border-left:4px solid var(--orange)">
+    <div class="anno-header" style="background:rgba(234,88,12,.04)">
+      <code style="color:var(--orange)">@Valid</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(234,88,12,.08);color:var(--orange)">jakarta.validation.Valid</div>
+      <p><strong>Fungsi:</strong> Memicu <strong>validasi otomatis</strong> pada object. Spring akan mengecek anotasi validasi di class Product (seperti <code>@NotBlank</code>, <code>@NotNull</code>) sebelum method dipanggil. Jika validasi gagal, Spring langsung return <strong>400 Bad Request</strong>.</p>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="cm">// Di Product.java:</span>
+<span class="an">@NotBlank</span>(message = <span class="st">"Name is required"</span>)
+<span class="kw">private</span> <span class="ty">String</span> name;
+
+<span class="cm">// Di Controller — @Valid memicu pengecekan @NotBlank</span>
+<span class="an">@PostMapping</span>
+<span class="kw">public</span> <span class="ty">Product</span> <span class="fn">create</span>(<span class="an">@Valid</span> <span class="an">@RequestBody</span> <span class="ty">Product</span> p) {
+    <span class="cm">// method ini TIDAK AKAN dipanggil jika name kosong</span>
+    <span class="cm">// Spring langsung return 400 + error message</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- @Service -->
+  <div class="anno-card" style="border-left:4px solid var(--purple)">
+    <div class="anno-header" style="background:rgba(124,58,237,.04)">
+      <code style="color:var(--purple)">@Service</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(124,58,237,.08);color:var(--purple)">org.springframework.stereotype.Service</div>
+      <p><strong>Fungsi:</strong> Menandai class sebagai <strong>Service layer</strong> (business logic). Spring akan otomatis membuat instance dari class ini dan mengelolanya (ini disebut <strong>Spring Bean</strong>).</p>
+      <ul>
+        <li>Class yang ditandai <code>@Service</code> bisa di-inject ke class lain (via constructor)</li>
+        <li>Tanpa anotasi ini, Spring tidak akan mengenali class tersebut</li>
+      </ul>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@Service</span>   <span class="cm">// "Hei Spring, kelola class ini sebagai bean"</span>
+<span class="kw">public class</span> <span class="ty">ProductService</span> {
+    <span class="cm">// Spring otomatis inject ProductRepository via constructor</span>
+    <span class="kw">private final</span> <span class="ty">ProductRepository</span> productRepository;
+
+    <span class="kw">public</span> <span class="fn">ProductService</span>(<span class="ty">ProductRepository</span> repo) {
+        <span class="kw">this</span>.productRepository = repo;
+    }
+}</pre>
+    </div>
+  </div>
+
+  <!-- @RestControllerAdvice + @ExceptionHandler -->
+  <div class="anno-card" style="border-left:4px solid var(--red)">
+    <div class="anno-header" style="background:rgba(220,38,38,.04)">
+      <code style="color:var(--red)">@RestControllerAdvice</code> &nbsp;+&nbsp; <code style="color:var(--red)">@ExceptionHandler</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(220,38,38,.08);color:var(--red)">org.springframework.web.bind.annotation.*</div>
+      <p><strong>Fungsi:</strong></p>
+      <ul>
+        <li><code>@RestControllerAdvice</code> = menandai class sebagai <strong>global error handler</strong> untuk semua controller</li>
+        <li><code>@ExceptionHandler(XException.class)</code> = method ini akan dipanggil otomatis saat <code>XException</code> dilempar oleh controller manapun</li>
+      </ul>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@RestControllerAdvice</span>   <span class="cm">// "Tangkap semua error dari semua controller"</span>
+<span class="kw">public class</span> <span class="ty">GlobalExceptionHandler</span> {
+
+    <span class="an">@ExceptionHandler</span>(<span class="ty">ProductNotFoundException</span>.<span class="kw">class</span>)
+    <span class="cm">// method ini dipanggil OTOMATIS saat ProductNotFoundException dilempar</span>
+    <span class="kw">public</span> <span class="ty">ResponseEntity</span>&lt;...&gt; <span class="fn">handleNotFound</span>(...) {
+        <span class="kw">return</span> <span class="ty">ResponseEntity</span>.<span class="fn">status</span>(<span style="color:#c4b5fd">404</span>).<span class="fn">body</span>(...);
+    }
+}</pre>
+    </div>
+  </div>
+
+  <!-- ==================== JUNIT 5 ANNOTATIONS ==================== -->
+  <h2>Bagian B: Anotasi JUnit 5 (Test Framework)</h2>
+  <p>Anotasi dari <strong>JUnit 5</strong> — framework utama untuk menulis dan menjalankan test di Java.</p>
+
+  <div class="section-label" style="background:rgba(5,150,105,.1);color:var(--green)">Library: org.junit.jupiter.api</div>
+
+  <!-- @Test -->
+  <div class="anno-card" style="border-left:4px solid var(--green)">
+    <div class="anno-header" style="background:rgba(5,150,105,.04)">
+      <code style="color:var(--green)">@Test</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(5,150,105,.08);color:var(--green)">org.junit.jupiter.api.Test</div>
+      <p><strong>Fungsi:</strong> Menandai method sebagai <strong>test method</strong>. JUnit akan menjalankan setiap method yang punya anotasi <code>@Test</code>. Tanpa anotasi ini, method tidak dianggap sebagai test.</p>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@Test</span>   <span class="cm">// "JUnit, jalankan method ini sebagai test"</span>
+<span class="kw">void</span> <span class="fn">findAll_ShouldReturnAllProducts</span>() {
+    <span class="cm">// ... test code ...</span>
+}
+
+<span class="cm">// Tanpa @Test → method ini TIDAK akan dijalankan sebagai test</span>
+<span class="kw">void</span> <span class="fn">helperMethod</span>() {
+    <span class="cm">// ini hanya helper biasa, bukan test</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- @BeforeEach -->
+  <div class="anno-card" style="border-left:4px solid var(--green)">
+    <div class="anno-header" style="background:rgba(5,150,105,.04)">
+      <code style="color:var(--green)">@BeforeEach</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(5,150,105,.08);color:var(--green)">org.junit.jupiter.api.BeforeEach</div>
+      <p><strong>Fungsi:</strong> Method ini dijalankan <strong>sebelum SETIAP test method</strong>. Biasa digunakan untuk setup awal — membuat object baru, reset state, dll.</p>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="kw">private</span> <span class="ty">PriceCalculator</span> calculator;
+
+<span class="an">@BeforeEach</span>   <span class="cm">// dijalankan SEBELUM setiap @Test</span>
+<span class="kw">void</span> <span class="fn">setUp</span>() {
+    calculator = <span class="kw">new</span> <span class="ty">PriceCalculator</span>();  <span class="cm">// buat instance baru</span>
+}
+
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">test1</span>() { <span class="cm">// calculator sudah di-buat oleh setUp()</span> }
+
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">test2</span>() { <span class="cm">// calculator dibuat ULANG (fresh) oleh setUp()</span> }</pre>
+      <p style="margin-top:12px"><strong>Kenapa penting?</strong> Setiap test harus <strong>independen</strong>. <code>@BeforeEach</code> memastikan setiap test mulai dari kondisi bersih — tidak terpengaruh test sebelumnya.</p>
+    </div>
+  </div>
+
+  <!-- @ExtendWith -->
+  <div class="anno-card" style="border-left:4px solid var(--green)">
+    <div class="anno-header" style="background:rgba(5,150,105,.04)">
+      <code style="color:var(--green)">@ExtendWith(MockitoExtension.class)</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(5,150,105,.08);color:var(--green)">org.junit.jupiter.api.extension.ExtendWith</div>
+      <p><strong>Fungsi:</strong> Menambahkan <strong>extension (plugin)</strong> ke JUnit. Dalam konteks unit test, kita pakai <code>MockitoExtension</code> untuk mengaktifkan anotasi Mockito (<code>@Mock</code>, <code>@InjectMocks</code>).</p>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@ExtendWith</span>(<span class="ty">MockitoExtension</span>.<span class="kw">class</span>)
+<span class="cm">// "JUnit, aktifkan Mockito di test class ini"</span>
+<span class="cm">// Tanpa ini, @Mock dan @InjectMocks TIDAK AKAN bekerja</span>
+<span class="kw">class</span> <span class="ty">ProductServiceTest</span> {
+    <span class="an">@Mock</span> ...       <span class="cm">// hanya bekerja karena ada @ExtendWith di atas</span>
+    <span class="an">@InjectMocks</span> ... <span class="cm">// hanya bekerja karena ada @ExtendWith di atas</span>
+}</pre>
+      <div class="warn" style="margin-top:12px">
+        <strong>Error umum:</strong> Lupa menambahkan <code>@ExtendWith(MockitoExtension.class)</code> → <code>@Mock</code> field tetap <code>null</code> → <code>NullPointerException</code> saat test jalan.
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOCKITO ANNOTATIONS ==================== -->
+  <h2>Bagian C: Anotasi Mockito (Mocking Library)</h2>
+  <p>Anotasi dari <strong>Mockito</strong> — library untuk membuat tiruan (mock) object agar test terisolasi dari dependency.</p>
+
+  <div class="section-label" style="background:rgba(124,58,237,.1);color:var(--purple)">Library: org.mockito</div>
+
+  <!-- @Mock -->
+  <div class="anno-card" style="border-left:4px solid var(--purple)">
+    <div class="anno-header" style="background:rgba(124,58,237,.04)">
+      <code style="color:var(--purple)">@Mock</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(124,58,237,.08);color:var(--purple)">org.mockito.Mock</div>
+      <p><strong>Fungsi:</strong> Membuat <strong>tiruan (fake)</strong> dari sebuah class. Object mock ini <strong>tidak menjalankan logic asli</strong> — semua method-nya return <code>null</code> / <code>0</code> / <code>false</code> secara default, sampai kita konfigurasi via <code>when().thenReturn()</code>.</p>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@Mock</span>
+<span class="kw">private</span> <span class="ty">ProductRepository</span> productRepository;
+<span class="cm">// productRepository ini BUKAN koneksi ke database sungguhan</span>
+<span class="cm">// ini TIRUAN — kita tentukan sendiri apa yang dia kembalikan:</span>
+
+<span class="fn">when</span>(productRepository.<span class="fn">findAll</span>())
+    .<span class="fn">thenReturn</span>(listProducts);  <span class="cm">// "kalau findAll() dipanggil, return ini"</span></pre>
+      <p style="margin-top:12px"><strong>Kenapa perlu mock?</strong> Kita mau test <em>service logic</em>, bukan database. Dengan mock, test jalan dalam milidetik tanpa koneksi database.</p>
+    </div>
+  </div>
+
+  <!-- @InjectMocks -->
+  <div class="anno-card" style="border-left:4px solid var(--purple)">
+    <div class="anno-header" style="background:rgba(124,58,237,.04)">
+      <code style="color:var(--purple)">@InjectMocks</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(124,58,237,.08);color:var(--purple)">org.mockito.InjectMocks</div>
+      <p><strong>Fungsi:</strong> Membuat <strong>instance ASLI</strong> dari class yang akan di-test, lalu otomatis <strong>memasukkan (inject) semua @Mock</strong> ke dalamnya.</p>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@Mock</span>
+<span class="kw">private</span> <span class="ty">ProductRepository</span> productRepository;   <span class="cm">// tiruan</span>
+
+<span class="an">@InjectMocks</span>
+<span class="kw">private</span> <span class="ty">ProductService</span> productService;
+<span class="cm">// Mockito melakukan ini di belakang layar:</span>
+<span class="cm">// productService = new ProductService(productRepository);</span>
+<span class="cm">//                                     ^^^^^^^^^^^^^^^</span>
+<span class="cm">//                                     mock di-inject kesini</span></pre>
+
+      <div class="ok" style="margin-top:12px">
+        <strong>Alur lengkap:</strong><br>
+        1. <code>@Mock</code> membuat tiruan <code>ProductRepository</code><br>
+        2. <code>@InjectMocks</code> membuat instance asli <code>ProductService</code><br>
+        3. Mockito otomatis inject mock repository ke service via constructor<br>
+        4. Hasilnya: <code>productService</code> adalah object asli, tapi dependency-nya palsu (terkontrol)
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SPRING BOOT TEST ANNOTATIONS ==================== -->
+  <h2>Bagian D: Anotasi Spring Boot Test</h2>
+  <p>Anotasi khusus dari <strong>Spring Boot Test</strong> — digunakan untuk test yang membutuhkan Spring context (terutama Controller test).</p>
+
+  <div class="section-label" style="background:rgba(37,99,235,.1);color:var(--blue)">Library: org.springframework.boot.test</div>
+
+  <!-- @WebMvcTest -->
+  <div class="anno-card" style="border-left:4px solid var(--blue)">
+    <div class="anno-header" style="background:rgba(37,99,235,.04)">
+      <code style="color:var(--blue)">@WebMvcTest(XController.class)</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(37,99,235,.08);color:var(--blue)">org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest</div>
+      <p><strong>Fungsi:</strong> Membuat <strong>Spring context minimal</strong> yang hanya berisi MVC layer — cukup untuk test controller. Tidak load database, tidak load service asli, tidak load seluruh aplikasi.</p>
+      <ul>
+        <li>Otomatis menyediakan <code>MockMvc</code> (simulasi HTTP)</li>
+        <li>Otomatis menyediakan <code>ObjectMapper</code> (JSON converter)</li>
+        <li>Service harus di-mock manual dengan <code>@MockBean</code></li>
+      </ul>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@WebMvcTest</span>(<span class="ty">ProductController</span>.<span class="kw">class</span>)
+<span class="cm">// "Spring, hanya load ProductController + MVC layer"</span>
+<span class="cm">// Jauh lebih cepat daripada @SpringBootTest (load semua)</span>
+<span class="kw">class</span> <span class="ty">ProductControllerTest</span> { ... }</pre>
+    </div>
+  </div>
+
+  <!-- @MockBean -->
+  <div class="anno-card" style="border-left:4px solid var(--blue)">
+    <div class="anno-header" style="background:rgba(37,99,235,.04)">
+      <code style="color:var(--blue)">@MockBean</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(37,99,235,.08);color:var(--blue)">org.springframework.boot.test.mock.mockito.MockBean</div>
+      <p><strong>Fungsi:</strong> Membuat mock object <strong>DAN mendaftarkannya ke Spring context</strong>. Ini berbeda dari <code>@Mock</code> biasa.</p>
+
+      <table style="font-size:.9rem">
+        <thead><tr><th>Aspek</th><th><code>@Mock</code></th><th><code>@MockBean</code></th></tr></thead>
+        <tbody>
+          <tr><td><strong>Library</strong></td><td>Mockito murni</td><td>Spring Boot Test</td></tr>
+          <tr><td><strong>Spring Context?</strong></td><td>Tidak ada</td><td>Didaftarkan sebagai bean</td></tr>
+          <tr><td><strong>Dipakai di</strong></td><td>Service test</td><td>Controller test</td></tr>
+          <tr><td><strong>Kenapa berbeda?</strong></td><td>Service tidak butuh Spring</td><td>Controller butuh Spring untuk MockMvc</td></tr>
+        </tbody>
+      </table>
+
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@WebMvcTest</span>(<span class="ty">ProductController</span>.<span class="kw">class</span>)
+<span class="kw">class</span> <span class="ty">ProductControllerTest</span> {
+
+    <span class="an">@MockBean</span>   <span class="cm">// buat mock DAN daftarkan ke Spring context</span>
+    <span class="kw">private</span> <span class="ty">ProductService</span> productService;
+    <span class="cm">// Spring akan inject mock ini ke ProductController</span>
+    <span class="cm">// (menggantikan service asli yang tidak di-load)</span>
+}</pre>
+    </div>
+  </div>
+
+  <!-- @Autowired -->
+  <div class="anno-card" style="border-left:4px solid var(--blue)">
+    <div class="anno-header" style="background:rgba(37,99,235,.04)">
+      <code style="color:var(--blue)">@Autowired</code>
+    </div>
+    <div class="anno-body">
+      <div class="origin" style="background:rgba(37,99,235,.08);color:var(--blue)">org.springframework.beans.factory.annotation.Autowired</div>
+      <p><strong>Fungsi:</strong> Meminta Spring untuk <strong>otomatis menyediakan (inject)</strong> object yang sudah ada di Spring context. Dalam test, digunakan untuk mendapatkan <code>MockMvc</code> dan <code>ObjectMapper</code>.</p>
+      <pre style="font-size:.82rem;padding:16px;margin:8px 0 0">
+<span class="an">@Autowired</span>
+<span class="kw">private</span> <span class="ty">MockMvc</span> mockMvc;
+<span class="cm">// "Spring, berikan saya instance MockMvc yang sudah kamu buat"</span>
+<span class="cm">// MockMvc tersedia karena kita pakai @WebMvcTest</span>
+
+<span class="an">@Autowired</span>
+<span class="kw">private</span> <span class="ty">ObjectMapper</span> objectMapper;
+<span class="cm">// "Spring, berikan saya ObjectMapper untuk convert JSON"</span></pre>
+    </div>
+  </div>
+
+  <!-- ==================== RINGKASAN ==================== -->
+  <h2>Ringkasan: Peta Semua Anotasi</h2>
+  <p>Tabel lengkap anotasi yang dipakai di materi ini, dikelompokkan berdasarkan asal library:</p>
+
+  <table style="font-size:.88rem">
+    <thead><tr><th>Anotasi</th><th>Library</th><th>Dipakai Di</th><th>Fungsi Singkat</th></tr></thead>
+    <tbody>
+      <tr style="background:rgba(5,150,105,.03)"><td colspan="4" style="font-weight:700;color:var(--green);font-size:.8rem;letter-spacing:1px">SPRING FRAMEWORK (Production Code)</td></tr>
+      <tr><td><code>@RestController</code></td><td>Spring Web</td><td>Controller class</td><td>Tandai sebagai REST controller</td></tr>
+      <tr><td><code>@RequestMapping</code></td><td>Spring Web</td><td>Controller class</td><td>Set base URL path</td></tr>
+      <tr><td><code>@GetMapping</code> dll</td><td>Spring Web</td><td>Controller method</td><td>Handle HTTP method tertentu</td></tr>
+      <tr><td><code>@PathVariable</code></td><td>Spring Web</td><td>Method parameter</td><td>Extract nilai dari URL</td></tr>
+      <tr><td><code>@RequestBody</code></td><td>Spring Web</td><td>Method parameter</td><td>Parse JSON body ke object</td></tr>
+      <tr><td><code>@Valid</code></td><td>Jakarta Validation</td><td>Method parameter</td><td>Trigger validasi otomatis</td></tr>
+      <tr><td><code>@Service</code></td><td>Spring Context</td><td>Service class</td><td>Tandai sebagai Spring bean</td></tr>
+      <tr><td><code>@RestControllerAdvice</code></td><td>Spring Web</td><td>Handler class</td><td>Global exception handler</td></tr>
+      <tr><td><code>@ExceptionHandler</code></td><td>Spring Web</td><td>Handler method</td><td>Tangkap exception tertentu</td></tr>
+      <tr style="background:rgba(5,150,105,.03)"><td colspan="4" style="font-weight:700;color:var(--green);font-size:.8rem;letter-spacing:1px">JUNIT 5 (Test Framework)</td></tr>
+      <tr><td><code>@Test</code></td><td>JUnit Jupiter</td><td>Test method</td><td>Tandai sebagai test</td></tr>
+      <tr><td><code>@BeforeEach</code></td><td>JUnit Jupiter</td><td>Setup method</td><td>Jalankan sebelum tiap test</td></tr>
+      <tr><td><code>@ExtendWith</code></td><td>JUnit Jupiter</td><td>Test class</td><td>Aktifkan extension (Mockito)</td></tr>
+      <tr style="background:rgba(124,58,237,.03)"><td colspan="4" style="font-weight:700;color:var(--purple);font-size:.8rem;letter-spacing:1px">MOCKITO (Mocking Library)</td></tr>
+      <tr><td><code>@Mock</code></td><td>Mockito</td><td>Test field</td><td>Buat tiruan object</td></tr>
+      <tr><td><code>@InjectMocks</code></td><td>Mockito</td><td>Test field</td><td>Buat instance asli + inject mock</td></tr>
+      <tr style="background:rgba(37,99,235,.03)"><td colspan="4" style="font-weight:700;color:var(--blue);font-size:.8rem;letter-spacing:1px">SPRING BOOT TEST</td></tr>
+      <tr><td><code>@WebMvcTest</code></td><td>Spring Boot Test</td><td>Test class</td><td>Load MVC context minimal</td></tr>
+      <tr><td><code>@MockBean</code></td><td>Spring Boot Test</td><td>Test field</td><td>Mock + daftarkan ke Spring</td></tr>
+      <tr><td><code>@Autowired</code></td><td>Spring Context</td><td>Test field</td><td>Minta Spring inject object</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card" style="border-left:4px solid var(--blue);text-align:center">
+    <p style="font-size:1.1rem;font-weight:700;margin-bottom:8px">Tips Mengingat</p>
+    <p style="margin-bottom:0">
+      <strong>Controller test?</strong> → <code>@WebMvcTest</code> + <code>@MockBean</code> + <code>@Autowired</code><br>
+      <strong>Service test?</strong> → <code>@ExtendWith</code> + <code>@Mock</code> + <code>@InjectMocks</code><br>
+      <strong>Setiap test method?</strong> → Harus ada <code>@Test</code>
+    </p>
+  </div>
+
+  <div style="margin-top:40px;padding-top:24px;border-top:2px solid var(--border);text-align:center">
+    <a href="detail-setup-installation.html" style="color:var(--blue);text-decoration:none;font-weight:600">&larr; Setup & Instalasi</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="index.html" style="color:var(--blue);text-decoration:none;font-weight:600">Kembali ke Slides</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="detail-why-unit-test.html" style="color:var(--blue);text-decoration:none;font-weight:600">Mulai Materi &rarr;</a>
+  </div>
+</main>
+<img src="indivara-logo.png" alt="Indivara" class="watermark">
+</body>
+</html>

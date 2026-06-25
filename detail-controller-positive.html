@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controller Positive Tests — Unit Testing Mastery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--green:#059669;--purple:#7c3aed;--dark:#0f172a;--gray:#64748b;--red:#dc2626;--orange:#ea580c;--bg:#f8fafc;--card:#fff;--border:#e2e8f0}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);line-height:1.7}
+.topnav{background:var(--dark);padding:14px 32px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.topnav a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+.topnav a:hover{color:#fff}
+.topnav .sep{color:rgba(255,255,255,.3)}
+.topnav .cur{color:#fff;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:2.2rem;font-weight:800;margin-bottom:8px}
+h2{font-size:1.5rem;font-weight:700;margin:40px 0 16px;padding-top:24px;border-top:2px solid var(--border)}
+h3{font-size:1.15rem;font-weight:600;margin:24px 0 10px}
+p{margin-bottom:16px;color:#334155}
+.lead{font-size:1.1rem;color:var(--gray);margin-bottom:32px}
+.badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+pre{background:var(--dark);color:#e2e8f0;border-radius:12px;padding:24px;overflow-x:auto;margin:16px 0 24px;font-family:'JetBrains Mono',monospace;font-size:.84rem;line-height:1.8;position:relative}
+pre .label{position:absolute;top:8px;right:12px;font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:6px;letter-spacing:.5px}
+.kw{color:#93c5fd}.ty{color:#67e8f9}.st{color:#86efac}.cm{color:#64748b;font-style:italic}.an{color:#fdba74}.fn{color:#fde68a}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px 24px;margin:20px 0}
+.ok{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:12px;padding:20px 24px;margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th{background:var(--dark);color:#fff;padding:12px 16px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
+td{padding:12px 16px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0;padding:24px;background:var(--card);border:1px solid var(--border);border-radius:16px;justify-content:center}
+.fbox{padding:12px 20px;border-radius:10px;font-weight:600;font-size:.9rem;text-align:center;border:2px solid}
+.farr{color:var(--gray);font-size:1.2rem}
+.test-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:12px 12px 0 0;font-weight:700}
+.test-body{border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:0;margin-bottom:24px}
+.test-body pre{border-radius:0 0 12px 12px;margin:0}
+.http-tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.75rem;font-weight:700;font-family:'JetBrains Mono',monospace}
+.watermark{position:fixed;bottom:24px;right:28px;opacity:.06;filter:invert(1);pointer-events:none;z-index:50;width:20vw;min-width:180px;height:auto}
+@media print{.watermark{position:fixed;bottom:10px;right:10px;opacity:.1}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">&larr; Kembali ke Slides</a>
+  <span class="sep">/</span>
+  <span class="cur">Module 2: Controller — Positive Tests</span>
+</nav>
+
+<main>
+  <div class="badge" style="background:rgba(5,150,105,.1);color:var(--green);border:1px solid rgba(5,150,105,.2)">Module 2</div>
+  <h1>&#10004; Controller — Positive Tests</h1>
+  <p class="lead">Testing Happy Path: Ketika semua input valid dan sistem berjalan normal.</p>
+
+  <!-- Architecture Reminder -->
+  <div class="flow">
+    <div class="fbox" style="background:rgba(255,255,255,.05);border-color:var(--gray);color:var(--gray);font-size:.85rem">HTTP Request</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(5,150,105,.1);border-color:rgba(5,150,105,.4);color:var(--green);font-size:.85rem">CONTROLLER<br><small style="font-weight:400">yang di-test</small></div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(255,255,255,.05);border-color:var(--border);color:var(--gray);font-size:.85rem">Service<br><small style="font-weight:400">di-mock</small></div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(255,255,255,.05);border-color:var(--border);color:var(--gray);font-size:.85rem">Response</div>
+  </div>
+
+  <!-- Production Code -->
+  <h2>Production Code: ProductController</h2>
+  <p>Ini adalah controller yang akan kita test. Pahami dulu sebelum menulis test:</p>
+  <pre><span class="label" style="background:rgba(5,150,105,.2);color:#86efac">ProductController.java</span>
+<span class="an">@RestController</span>
+<span class="an">@RequestMapping</span>(<span class="st">"/api/products"</span>)
+<span class="kw">public class</span> <span class="ty">ProductController</span> {
+
+    <span class="kw">private final</span> <span class="ty">ProductService</span> productService;
+
+    <span class="kw">public</span> <span class="fn">ProductController</span>(<span class="ty">ProductService</span> productService) {
+        <span class="kw">this</span>.productService = productService;
+    }
+
+    <span class="an">@GetMapping</span>
+    <span class="kw">public</span> <span class="ty">ResponseEntity</span>&lt;<span class="ty">List</span>&lt;<span class="ty">Product</span>&gt;&gt; <span class="fn">getAllProducts</span>() {
+        <span class="kw">return</span> <span class="ty">ResponseEntity</span>.<span class="fn">ok</span>(productService.<span class="fn">findAll</span>());
+    }
+
+    <span class="an">@GetMapping</span>(<span class="st">"/{id}"</span>)
+    <span class="kw">public</span> <span class="ty">ResponseEntity</span>&lt;<span class="ty">Product</span>&gt; <span class="fn">getProductById</span>(<span class="an">@PathVariable</span> <span class="ty">Long</span> id) {
+        <span class="kw">return</span> <span class="ty">ResponseEntity</span>.<span class="fn">ok</span>(productService.<span class="fn">findById</span>(id));
+    }
+
+    <span class="an">@PostMapping</span>
+    <span class="kw">public</span> <span class="ty">ResponseEntity</span>&lt;<span class="ty">Product</span>&gt; <span class="fn">createProduct</span>(<span class="an">@Valid</span> <span class="an">@RequestBody</span> <span class="ty">Product</span> product) {
+        <span class="ty">Product</span> saved = productService.<span class="fn">save</span>(product);
+        <span class="kw">return</span> <span class="ty">ResponseEntity</span>.<span class="fn">status</span>(<span class="ty">HttpStatus</span>.CREATED).<span class="fn">body</span>(saved);
+    }
+
+    <span class="an">@DeleteMapping</span>(<span class="st">"/{id}"</span>)
+    <span class="kw">public</span> <span class="ty">ResponseEntity</span>&lt;<span class="ty">Void</span>&gt; <span class="fn">deleteProduct</span>(<span class="an">@PathVariable</span> <span class="ty">Long</span> id) {
+        productService.<span class="fn">deleteById</span>(id);
+        <span class="kw">return</span> <span class="ty">ResponseEntity</span>.<span class="fn">noContent</span>().<span class="fn">build</span>();
+    }
+}</pre>
+
+  <!-- Test Setup -->
+  <h2>Test Setup</h2>
+  <pre><span class="label" style="background:rgba(5,150,105,.2);color:#86efac">ProductControllerTest.java</span>
+<span class="an">@WebMvcTest</span>(<span class="ty">ProductController</span>.<span class="kw">class</span>)
+<span class="kw">class</span> <span class="ty">ProductControllerTest</span> {
+
+    <span class="an">@Autowired</span>
+    <span class="kw">private</span> <span class="ty">MockMvc</span> mockMvc;            <span class="cm">// simulasi HTTP request</span>
+
+    <span class="an">@MockBean</span>
+    <span class="kw">private</span> <span class="ty">ProductService</span> productService; <span class="cm">// mock service</span>
+
+    <span class="an">@Autowired</span>
+    <span class="kw">private</span> <span class="ty">ObjectMapper</span> objectMapper;    <span class="cm">// JSON converter</span>
+}</pre>
+
+  <div class="info">
+    <strong>Kenapa @WebMvcTest?</strong><br>
+    &bull; Hanya load Spring MVC layer (controller, filter, advice) — <strong>bukan seluruh aplikasi</strong><br>
+    &bull; Service di-mock dengan <code>@MockBean</code> — test cepat, terisolasi<br>
+    &bull; <code>MockMvc</code> = mengirim HTTP request tanpa start server sungguhan
+  </div>
+
+  <!-- Anatomy Table -->
+  <h3>Dari Mana Setiap Variable?</h3>
+  <table style="font-size:.9rem">
+    <thead><tr><th>Variable</th><th>Dari Mana</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>@WebMvcTest(ProductController.class)</code></td>
+        <td>Annotation di test class</td>
+        <td>Spring hanya membuat context untuk <code>ProductController</code> saja — bukan seluruh app</td>
+      </tr>
+      <tr>
+        <td><code>mockMvc</code></td>
+        <td><code>@Autowired</code> dari Spring</td>
+        <td>Spring otomatis menyediakan <code>MockMvc</code> saat pakai <code>@WebMvcTest</code>. Digunakan untuk simulasi HTTP request (GET, POST, DELETE) tanpa start server.</td>
+      </tr>
+      <tr>
+        <td><code>productService</code></td>
+        <td><code>@MockBean</code> dari Spring</td>
+        <td>Buat tiruan ProductService. Berbeda dari <code>@Mock</code> — <code>@MockBean</code> mendaftarkan mock ke Spring context sehingga controller bisa menerima injection-nya.</td>
+      </tr>
+      <tr>
+        <td><code>objectMapper</code></td>
+        <td><code>@Autowired</code> dari Spring</td>
+        <td>Jackson ObjectMapper untuk convert object Java &harr; JSON string. Dipakai saat mengirim request body (POST/PUT).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Test 1 -->
+  <h2>Test 1: GET All Products</h2>
+  <div class="test-header" style="background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.2)">
+    <span class="http-tag" style="background:rgba(5,150,105,.15);color:var(--green)">GET</span>
+    <span>/api/products &rarr; 200 OK + List</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">getAllProducts_ShouldReturnListOfProducts</span>() <span class="kw">throws</span> <span class="ty">Exception</span> {
+    <span class="cm">// ARRANGE — siapkan data mock</span>
+    <span class="ty">List</span>&lt;<span class="ty">Product</span>&gt; products = <span class="ty">List</span>.<span class="fn">of</span>(
+            <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">1L</span>, <span class="st">"Laptop"</span>, <span style="color:#c4b5fd">15000000.0</span>),
+            <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">2L</span>, <span class="st">"Mouse"</span>, <span style="color:#c4b5fd">250000.0</span>)
+    );
+    <span class="fn">when</span>(productService.<span class="fn">findAll</span>()).<span class="fn">thenReturn</span>(products);
+
+    <span class="cm">// ACT & ASSERT — kirim request + cek response</span>
+    mockMvc.<span class="fn">perform</span>(<span class="fn">get</span>(<span class="st">"/api/products"</span>))
+            .<span class="fn">andExpect</span>(<span class="fn">status</span>().<span class="fn">isOk</span>())                       <span class="cm">// HTTP 200</span>
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.size()"</span>).<span class="fn">value</span>(<span style="color:#c4b5fd">2</span>))          <span class="cm">// 2 items</span>
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$[0].name"</span>).<span class="fn">value</span>(<span class="st">"Laptop"</span>))  <span class="cm">// cek item 1</span>
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$[1].name"</span>).<span class="fn">value</span>(<span class="st">"Mouse"</span>)); <span class="cm">// cek item 2</span>
+
+    <span class="fn">verify</span>(productService, <span class="fn">times</span>(<span style="color:#c4b5fd">1</span>)).<span class="fn">findAll</span>();  <span class="cm">// pastikan dipanggil 1x</span>
+}</pre>
+  </div>
+
+  <div class="ok">
+    <strong>Yang kita cek:</strong><br>
+    1. HTTP status = <strong>200 OK</strong><br>
+    2. Response body berisi <strong>2 products</strong><br>
+    3. Data product <strong>sesuai</strong> yang kita arrange<br>
+    4. Service <strong>dipanggil tepat 1 kali</strong> (verify)
+  </div>
+
+  <!-- Test 2 -->
+  <h2>Test 2: GET Product by ID</h2>
+  <div class="test-header" style="background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.2)">
+    <span class="http-tag" style="background:rgba(5,150,105,.15);color:var(--green)">GET</span>
+    <span>/api/products/1 &rarr; 200 OK + Product</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">getProductById_WhenExists_ShouldReturnProduct</span>() <span class="kw">throws</span> <span class="ty">Exception</span> {
+    <span class="cm">// ARRANGE</span>
+    <span class="ty">Product</span> product = <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">1L</span>, <span class="st">"Laptop"</span>, <span style="color:#c4b5fd">15000000.0</span>);
+    <span class="fn">when</span>(productService.<span class="fn">findById</span>(<span style="color:#c4b5fd">1L</span>)).<span class="fn">thenReturn</span>(product);
+
+    <span class="cm">// ACT & ASSERT</span>
+    mockMvc.<span class="fn">perform</span>(<span class="fn">get</span>(<span class="st">"/api/products/1"</span>))
+            .<span class="fn">andExpect</span>(<span class="fn">status</span>().<span class="fn">isOk</span>())
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.id"</span>).<span class="fn">value</span>(<span style="color:#c4b5fd">1</span>))
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.name"</span>).<span class="fn">value</span>(<span class="st">"Laptop"</span>))
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.price"</span>).<span class="fn">value</span>(<span style="color:#c4b5fd">15000000.0</span>));
+}</pre>
+  </div>
+
+  <!-- Test 3 -->
+  <h2>Test 3: POST Create Product</h2>
+  <div class="test-header" style="background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.2)">
+    <span class="http-tag" style="background:rgba(37,99,235,.15);color:var(--blue)">POST</span>
+    <span>/api/products &rarr; 201 Created + Product</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">createProduct_WithValidData_ShouldReturn201</span>() <span class="kw">throws</span> <span class="ty">Exception</span> {
+    <span class="cm">// ARRANGE</span>
+    <span class="ty">Product</span> input = <span class="kw">new</span> <span class="ty">Product</span>(<span class="kw">null</span>, <span class="st">"Keyboard"</span>, <span style="color:#c4b5fd">500000.0</span>);
+    <span class="ty">Product</span> saved = <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">1L</span>, <span class="st">"Keyboard"</span>, <span style="color:#c4b5fd">500000.0</span>);
+    <span class="fn">when</span>(productService.<span class="fn">save</span>(<span class="fn">any</span>(<span class="ty">Product</span>.<span class="kw">class</span>))).<span class="fn">thenReturn</span>(saved);
+
+    <span class="cm">// ACT & ASSERT</span>
+    mockMvc.<span class="fn">perform</span>(<span class="fn">post</span>(<span class="st">"/api/products"</span>)
+                    .<span class="fn">contentType</span>(<span class="ty">MediaType</span>.APPLICATION_JSON)
+                    .<span class="fn">content</span>(objectMapper.<span class="fn">writeValueAsString</span>(input)))
+            .<span class="fn">andExpect</span>(<span class="fn">status</span>().<span class="fn">isCreated</span>())          <span class="cm">// HTTP 201!</span>
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.id"</span>).<span class="fn">value</span>(<span style="color:#c4b5fd">1</span>))
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.name"</span>).<span class="fn">value</span>(<span class="st">"Keyboard"</span>));
+}</pre>
+  </div>
+
+  <div class="info">
+    <strong>Perhatikan:</strong><br>
+    &bull; Input product punya <code>id = null</code> (belum disimpan)<br>
+    &bull; Saved product punya <code>id = 1L</code> (sudah di-generate database)<br>
+    &bull; Kita pakai <code>any(Product.class)</code> karena object yang dikirim Spring sudah di-deserialize ulang<br>
+    &bull; Status yang diexpect: <strong>201 Created</strong>, bukan 200 OK
+  </div>
+
+  <!-- Test 4 -->
+  <h2>Test 4: DELETE Product</h2>
+  <div class="test-header" style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2)">
+    <span class="http-tag" style="background:rgba(220,38,38,.15);color:var(--red)">DELETE</span>
+    <span>/api/products/1 &rarr; 204 No Content</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">deleteProduct_WhenExists_ShouldReturn204</span>() <span class="kw">throws</span> <span class="ty">Exception</span> {
+    <span class="cm">// ARRANGE</span>
+    <span class="fn">doNothing</span>().<span class="fn">when</span>(productService).<span class="fn">deleteById</span>(<span style="color:#c4b5fd">1L</span>);
+
+    <span class="cm">// ACT & ASSERT</span>
+    mockMvc.<span class="fn">perform</span>(<span class="fn">delete</span>(<span class="st">"/api/products/1"</span>))
+            .<span class="fn">andExpect</span>(<span class="fn">status</span>().<span class="fn">isNoContent</span>());  <span class="cm">// HTTP 204</span>
+
+    <span class="fn">verify</span>(productService, <span class="fn">times</span>(<span style="color:#c4b5fd">1</span>)).<span class="fn">deleteById</span>(<span style="color:#c4b5fd">1L</span>);
+}</pre>
+  </div>
+
+  <div class="ok">
+    <strong>Key Point:</strong><br>
+    &bull; <code>doNothing()</code> — karena <code>deleteById</code> return <code>void</code><br>
+    &bull; Status <strong>204 No Content</strong> — tidak ada response body untuk DELETE<br>
+    &bull; <code>verify()</code> memastikan service benar-benar dipanggil
+  </div>
+
+  <!-- Summary -->
+  <h2>Ringkasan Positive Tests</h2>
+  <table>
+    <thead><tr><th>HTTP Method</th><th>Endpoint</th><th>Expected Status</th><th>Verify</th></tr></thead>
+    <tbody>
+      <tr><td><span class="http-tag" style="background:rgba(5,150,105,.1);color:var(--green)">GET</span></td><td>/api/products</td><td>200 OK</td><td>findAll() 1x</td></tr>
+      <tr><td><span class="http-tag" style="background:rgba(5,150,105,.1);color:var(--green)">GET</span></td><td>/api/products/1</td><td>200 OK</td><td>findById(1L)</td></tr>
+      <tr><td><span class="http-tag" style="background:rgba(37,99,235,.1);color:var(--blue)">POST</span></td><td>/api/products</td><td>201 Created</td><td>save(any())</td></tr>
+      <tr><td><span class="http-tag" style="background:rgba(220,38,38,.1);color:var(--red)">DELETE</span></td><td>/api/products/1</td><td>204 No Content</td><td>deleteById(1L)</td></tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:32px;padding:16px 24px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;text-align:center;font-size:.9rem">
+    <strong>Referensi:</strong>
+    <a href="detail-annotations-guide.html" style="color:var(--blue);text-decoration:none;font-weight:600;margin-left:12px">Panduan Anotasi</a> &nbsp;|&nbsp;
+    <a href="detail-setup-installation.html" style="color:var(--blue);text-decoration:none;font-weight:600">Setup & Instalasi</a>
+  </div>
+  <div style="margin-top:16px;padding-top:24px;border-top:2px solid var(--border);text-align:center">
+    <a href="detail-positive-negative.html" style="color:var(--blue);text-decoration:none;font-weight:600">&larr; Sebelumnya</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="index.html" style="color:var(--blue);text-decoration:none;font-weight:600">Slides</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="detail-controller-negative.html" style="color:var(--red);text-decoration:none;font-weight:600">Selanjutnya: Negative Tests &rarr;</a>
+  </div>
+</main>
+<img src="indivara-logo.png" alt="Indivara" class="watermark">
+</body>
+</html>

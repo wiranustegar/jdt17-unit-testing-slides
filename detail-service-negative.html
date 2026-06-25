@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Negative Tests — Unit Testing Mastery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--green:#059669;--purple:#7c3aed;--dark:#0f172a;--gray:#64748b;--red:#dc2626;--orange:#ea580c;--bg:#f8fafc;--card:#fff;--border:#e2e8f0}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);line-height:1.7}
+.topnav{background:var(--dark);padding:14px 32px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.topnav a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+.topnav a:hover{color:#fff}
+.topnav .sep{color:rgba(255,255,255,.3)}
+.topnav .cur{color:#fff;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:2.2rem;font-weight:800;margin-bottom:8px}
+h2{font-size:1.5rem;font-weight:700;margin:40px 0 16px;padding-top:24px;border-top:2px solid var(--border)}
+h3{font-size:1.15rem;font-weight:600;margin:24px 0 10px}
+p{margin-bottom:16px;color:#334155}
+.lead{font-size:1.1rem;color:var(--gray);margin-bottom:32px}
+.badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+pre{background:var(--dark);color:#e2e8f0;border-radius:12px;padding:24px;overflow-x:auto;margin:16px 0 24px;font-family:'JetBrains Mono',monospace;font-size:.84rem;line-height:1.8;position:relative}
+pre .label{position:absolute;top:8px;right:12px;font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:6px;letter-spacing:.5px}
+.kw{color:#93c5fd}.ty{color:#67e8f9}.st{color:#86efac}.cm{color:#64748b;font-style:italic}.an{color:#fdba74}.fn{color:#fde68a}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px 24px;margin:20px 0}
+.warn{background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:20px 24px;margin:20px 0}
+.err{background:#fef2f2;border:1px solid #fca5a5;border-radius:12px;padding:20px 24px;margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th{background:var(--dark);color:#fff;padding:12px 16px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
+td{padding:12px 16px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.test-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:12px 12px 0 0;font-weight:700}
+.test-body{border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:0;margin-bottom:24px}
+.test-body pre{border-radius:0 0 12px 12px;margin:0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}}
+.watermark{position:fixed;bottom:24px;right:28px;opacity:.06;filter:invert(1);pointer-events:none;z-index:50;width:20vw;min-width:180px;height:auto}
+@media print{.watermark{position:fixed;bottom:10px;right:10px;opacity:.1}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">&larr; Kembali ke Slides</a>
+  <span class="sep">/</span>
+  <span class="cur">Module 3: Service — Negative Tests</span>
+</nav>
+
+<main>
+  <div class="badge" style="background:rgba(220,38,38,.1);color:var(--red);border:1px solid rgba(220,38,38,.2)">Module 3 — Negative</div>
+  <h1>&#10008; Service — Negative Tests</h1>
+  <p class="lead">Testing ketika business logic menolak input atau data tidak ditemukan. Memastikan exception dilempar dan side effect TIDAK terjadi.</p>
+
+  <div class="err">
+    <strong>Hal yang paling penting di negative service test:</strong><br>
+    1. <strong>assertThrows()</strong> — memastikan exception dilempar<br>
+    2. <strong>verify(repo, never()).save(any())</strong> — memastikan data TIDAK disimpan<br><br>
+    Keduanya wajib ada! Tanpa <code>verify(never())</code>, kita tidak tahu apakah code benar-benar berhenti sebelum menyimpan data invalid.
+  </div>
+
+  <!-- Test Setup Reminder -->
+  <div class="info">
+    <strong>Pengingat — Test class yang sama:</strong> Semua negative test di bawah berada di class <code>ProductServiceTest</code> yang sama dengan positive test. Setup-nya tetap:
+    <pre style="font-size:.8rem;padding:14px;margin:10px 0 0;line-height:1.7">
+<span class="an">@ExtendWith</span>(<span class="ty">MockitoExtension</span>.<span class="kw">class</span>)
+<span class="kw">class</span> <span class="ty">ProductServiceTest</span> {
+    <span class="an">@Mock</span>         <span class="kw">private</span> <span class="ty">ProductRepository</span> productRepository;
+    <span class="an">@InjectMocks</span>  <span class="kw">private</span> <span class="ty">ProductService</span> productService;
+}</pre>
+    <p style="margin:8px 0 0;font-size:.85rem"><code>productRepository</code> = tiruan (mock). <code>productService</code> = instance asli yang menerima mock. Lihat <a href="detail-service-positive.html" style="color:var(--purple)">halaman Positive Tests</a> untuk penjelasan detail.</p>
+  </div>
+
+  <!-- Test 6 -->
+  <h2>Test 6: findById() — Tidak Ditemukan</h2>
+  <div class="test-header" style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2)">
+    <span style="color:var(--red);font-size:1.2rem">&#10008;</span>
+    <span>findById(999L) &rarr; Throw ProductNotFoundException</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">findById_WhenNotExists_ShouldThrowException</span>() {
+    <span class="cm">// ARRANGE — repository returns empty</span>
+    <span class="fn">when</span>(productRepository.<span class="fn">findById</span>(<span style="color:#c4b5fd">999L</span>))
+        .<span class="fn">thenReturn</span>(<span class="ty">Optional</span>.<span class="fn">empty</span>());
+
+    <span class="cm">// ACT & ASSERT</span>
+    <span class="ty">ProductNotFoundException</span> exception = <span class="fn">assertThrows</span>(
+            <span class="ty">ProductNotFoundException</span>.<span class="kw">class</span>,
+            () -&gt; productService.<span class="fn">findById</span>(<span style="color:#c4b5fd">999L</span>)
+    );
+
+    <span class="fn">assertEquals</span>(
+        <span class="st">"Product not found with id: 999"</span>,
+        exception.<span class="fn">getMessage</span>());
+}</pre>
+  </div>
+
+  <div class="info">
+    <strong>Anatomi assertThrows():</strong><br>
+    <pre style="font-size:.85rem;padding:16px;margin:8px 0 0">
+<span class="ty">ExceptionType</span> ex = <span class="fn">assertThrows</span>(
+    <span class="ty">ExceptionType</span>.<span class="kw">class</span>,     <span class="cm">// tipe exception yang diharapkan</span>
+    () -&gt; methodYangDiTest()  <span class="cm">// lambda yang menjalankan code</span>
+);
+<span class="cm">// ex berisi exception yang dilempar — bisa dicek message-nya</span></pre>
+    <p style="margin:12px 0 0;font-size:.9rem">Test PASS hanya jika: (1) exception dilempar, DAN (2) tipe exception sesuai. Jika tidak ada exception atau tipe salah = test FAIL.</p>
+  </div>
+
+  <!-- Test 7 -->
+  <h2>Test 7: save() — Harga Negatif</h2>
+  <div class="test-header" style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2)">
+    <span style="color:var(--red);font-size:1.2rem">&#10008;</span>
+    <span>save(negativePrice) &rarr; Throw IllegalArgumentException</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">save_WithNegativePrice_ShouldThrowException</span>() {
+    <span class="cm">// ARRANGE</span>
+    <span class="ty">Product</span> invalid = <span class="kw">new</span> <span class="ty">Product</span>(<span class="kw">null</span>, <span class="st">"Laptop"</span>, <span style="color:#c4b5fd">-500000.0</span>);
+
+    <span class="cm">// ACT & ASSERT</span>
+    <span class="ty">IllegalArgumentException</span> exception = <span class="fn">assertThrows</span>(
+            <span class="ty">IllegalArgumentException</span>.<span class="kw">class</span>,
+            () -&gt; productService.<span class="fn">save</span>(invalid)
+    );
+
+    <span class="fn">assertEquals</span>(<span class="st">"Price cannot be negative"</span>,
+        exception.<span class="fn">getMessage</span>());
+
+    <span class="cm">// KRUSIAL: pastikan data TIDAK disimpan!</span>
+    <span class="fn">verify</span>(productRepository, <span class="fn">never</span>()).<span class="fn">save</span>(<span class="fn">any</span>());
+}</pre>
+  </div>
+
+  <div class="warn">
+    <strong>Baris paling penting: <code>verify(repo, never()).save(any())</code></strong><br><br>
+    Tanpa baris ini, ada kemungkinan code kita:<br>
+    1. Melempar exception &#10004;<br>
+    2. TAPI tetap menyimpan data ke database &#10008;<br><br>
+    Ini bisa terjadi jika posisi <code>throw</code> salah (setelah <code>save()</code> bukan sebelum). <code>verify(never())</code> menangkap bug ini.
+  </div>
+
+  <!-- Test 8 -->
+  <h2>Test 8: update() — Product Tidak Ditemukan</h2>
+  <div class="test-header" style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2)">
+    <span style="color:var(--red);font-size:1.2rem">&#10008;</span>
+    <span>update(999L, data) &rarr; Throw ProductNotFoundException</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">update_WhenProductNotExists_ShouldThrowException</span>() {
+    <span class="cm">// ARRANGE</span>
+    <span class="ty">Product</span> updateData = <span class="kw">new</span> <span class="ty">Product</span>(<span class="kw">null</span>, <span class="st">"New Name"</span>, <span style="color:#c4b5fd">200000.0</span>);
+    <span class="fn">when</span>(productRepository.<span class="fn">findById</span>(<span style="color:#c4b5fd">999L</span>))
+        .<span class="fn">thenReturn</span>(<span class="ty">Optional</span>.<span class="fn">empty</span>());
+
+    <span class="cm">// ACT & ASSERT</span>
+    <span class="fn">assertThrows</span>(
+            <span class="ty">ProductNotFoundException</span>.<span class="kw">class</span>,
+            () -&gt; productService.<span class="fn">update</span>(<span style="color:#c4b5fd">999L</span>, updateData)
+    );
+
+    <span class="cm">// Pastikan TIDAK ada save yang terjadi!</span>
+    <span class="fn">verify</span>(productRepository, <span class="fn">never</span>()).<span class="fn">save</span>(<span class="fn">any</span>());
+}</pre>
+  </div>
+
+  <!-- Test 9 -->
+  <h2>Test 9: deleteById() — Product Tidak Ditemukan</h2>
+  <div class="test-header" style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2)">
+    <span style="color:var(--red);font-size:1.2rem">&#10008;</span>
+    <span>deleteById(999L) &rarr; Throw ProductNotFoundException</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">deleteById_WhenNotExists_ShouldThrowException</span>() {
+    <span class="cm">// ARRANGE</span>
+    <span class="fn">when</span>(productRepository.<span class="fn">findById</span>(<span style="color:#c4b5fd">999L</span>))
+        .<span class="fn">thenReturn</span>(<span class="ty">Optional</span>.<span class="fn">empty</span>());
+
+    <span class="cm">// ACT & ASSERT</span>
+    <span class="fn">assertThrows</span>(
+            <span class="ty">ProductNotFoundException</span>.<span class="kw">class</span>,
+            () -&gt; productService.<span class="fn">deleteById</span>(<span style="color:#c4b5fd">999L</span>)
+    );
+
+    <span class="cm">// Pastikan TIDAK ada delete yang terjadi!</span>
+    <span class="fn">verify</span>(productRepository, <span class="fn">never</span>()).<span class="fn">delete</span>(<span class="fn">any</span>());
+}</pre>
+  </div>
+
+  <!-- Test 10 -->
+  <h2>Test 10: findAll() — Empty List (Edge Case)</h2>
+  <div class="test-header" style="background:rgba(234,88,12,.08);border:1px solid rgba(234,88,12,.2)">
+    <span style="color:var(--orange);font-size:1.2rem">&#9888;</span>
+    <span>findAll() ketika database kosong &rarr; Return empty list (bukan null!)</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">findAll_WhenNoProducts_ShouldReturnEmptyList</span>() {
+    <span class="cm">// ARRANGE</span>
+    <span class="fn">when</span>(productRepository.<span class="fn">findAll</span>())
+        .<span class="fn">thenReturn</span>(<span class="ty">Collections</span>.<span class="fn">emptyList</span>());
+
+    <span class="cm">// ACT</span>
+    <span class="ty">List</span>&lt;<span class="ty">Product</span>&gt; result = productService.<span class="fn">findAll</span>();
+
+    <span class="cm">// ASSERT</span>
+    <span class="fn">assertNotNull</span>(result);       <span class="cm">// BUKAN null</span>
+    <span class="fn">assertTrue</span>(result.<span class="fn">isEmpty</span>()); <span class="cm">// tapi kosong</span>
+}</pre>
+  </div>
+
+  <div class="info">
+    <strong>Kenapa test ini penting?</strong><br>
+    Edge case: tidak ada data. Kita harus pastikan service mengembalikan <strong>empty list</strong>, bukan <strong>null</strong>. Karena jika return null, code yang memanggil <code>.size()</code> atau <code>.stream()</code> akan NullPointerException.
+  </div>
+
+  <!-- Pola verify(never()) -->
+  <h2>Pola: verify(never()) di Negative Tests</h2>
+  <p>Perhatikan di setiap negative test kita selalu pakai <code>verify(never())</code>:</p>
+
+  <table>
+    <thead><tr><th>Test</th><th>verify(never())</th><th>Alasan</th></tr></thead>
+    <tbody>
+      <tr><td>save (harga negatif)</td><td><code>verify(repo, never()).save(any())</code></td><td>Data invalid JANGAN disimpan</td></tr>
+      <tr><td>update (not found)</td><td><code>verify(repo, never()).save(any())</code></td><td>Tidak ada yang di-update</td></tr>
+      <tr><td>delete (not found)</td><td><code>verify(repo, never()).delete(any())</code></td><td>Tidak ada yang di-delete</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Pairing Matrix -->
+  <h2>&#128279; Peta Pasangan: Positive &harr; Negative</h2>
+  <div class="info">
+    <strong>Golden Rule (Module 1):</strong> setiap positive test punya minimal 1 negative/edge test sebagai pasangannya. Berikut buktinya untuk <code>ProductServiceTest</code> &mdash; <strong>setiap method diuji dua sisi</strong>:
+  </div>
+  <table>
+    <thead><tr><th>Method</th><th>&#10004; Positive</th><th>&#10008; Negative / Edge (pasangan)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>findAll()</strong></td>
+        <td><code>findAll_ShouldReturnAllProducts</code> &rarr; return list</td>
+        <td><code>findAll_WhenNoProducts_ShouldReturnEmptyList</code> &rarr; <span style="color:var(--orange);font-weight:600">empty list</span></td>
+      </tr>
+      <tr>
+        <td><strong>findById()</strong></td>
+        <td><code>findById_WhenExists_ShouldReturnProduct</code></td>
+        <td><code>findById_WhenNotExists_ShouldThrowException</code> &rarr; <span style="color:var(--red);font-weight:600">throw</span></td>
+      </tr>
+      <tr>
+        <td><strong>save()</strong></td>
+        <td><code>save_WithValidProduct_ShouldReturnSavedProduct</code></td>
+        <td><code>save_WithNegativePrice_ShouldThrowException</code> &rarr; <span style="color:var(--red);font-weight:600">throw + never save</span></td>
+      </tr>
+      <tr>
+        <td><strong>update()</strong></td>
+        <td><code>update_WhenProductExists_ShouldReturnUpdatedProduct</code></td>
+        <td><code>update_WhenProductNotExists_ShouldThrowException</code> &rarr; <span style="color:var(--red);font-weight:600">throw + never save</span></td>
+      </tr>
+      <tr>
+        <td><strong>deleteById()</strong></td>
+        <td><code>deleteById_WhenExists_ShouldDeleteSuccessfully</code></td>
+        <td><code>deleteById_WhenNotExists_ShouldThrowException</code> &rarr; <span style="color:var(--red);font-weight:600">throw + never delete</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="ok">
+    <strong>5 method &rarr; 5 positive + 5 pasangan, 0 yang yatim.</strong> Perhatikan baris <code>findAll()</code>: sama persis dengan pasangan <code>getAllProducts</code> di <a href="detail-controller-negative.html" style="color:var(--red)">Module 2 (Controller)</a> &mdash; konsep "list kosong ≠ error ≠ null" diuji di kedua layer. Inilah <strong>kesinambungan</strong> materi.
+  </div>
+
+  <div class="card" style="text-align:center;border-left:4px solid var(--red)">
+    <p style="font-size:1.1rem;font-weight:600;margin-bottom:8px">Ingat:</p>
+    <p style="margin-bottom:0"><strong>assertThrows()</strong> = memastikan error <em>dilempar</em><br>
+    <strong>verify(never())</strong> = memastikan side effect <em>tidak terjadi</em><br><br>
+    Keduanya saling melengkapi. Jangan lupa salah satunya!</p>
+  </div>
+
+  <div style="margin-top:40px;padding-top:24px;border-top:2px solid var(--border);text-align:center">
+  <div style="margin-top:32px;padding:16px 24px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;text-align:center;font-size:.9rem">
+    <strong>Referensi:</strong>
+    <a href="detail-annotations-guide.html" style="color:var(--blue);text-decoration:none;font-weight:600;margin-left:12px">Panduan Anotasi</a> &nbsp;|&nbsp;
+    <a href="detail-setup-installation.html" style="color:var(--blue);text-decoration:none;font-weight:600">Setup & Instalasi</a>
+  </div>
+  <div style="margin-top:16px;padding-top:24px;border-top:2px solid var(--border);text-align:center">
+    <a href="detail-service-positive.html" style="color:var(--green);text-decoration:none;font-weight:600">&larr; Positive Tests</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="index.html" style="color:var(--blue);text-decoration:none;font-weight:600">Slides</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="detail-verify-comparison.html" style="color:var(--purple);text-decoration:none;font-weight:600">verify() & Perbandingan &rarr;</a>
+  </div>
+</main>
+<img src="indivara-logo.png" alt="Indivara" class="watermark">
+</body>
+</html>

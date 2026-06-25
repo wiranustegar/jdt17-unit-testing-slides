@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AAA Pattern — Unit Testing Mastery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--green:#059669;--purple:#7c3aed;--dark:#0f172a;--gray:#64748b;--red:#dc2626;--orange:#ea580c;--bg:#f8fafc;--card:#fff;--border:#e2e8f0}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);line-height:1.7}
+.topnav{background:var(--dark);padding:14px 32px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.topnav a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+.topnav a:hover{color:#fff}
+.topnav .sep{color:rgba(255,255,255,.3)}
+.topnav .cur{color:#fff;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:2.2rem;font-weight:800;margin-bottom:8px}
+h2{font-size:1.5rem;font-weight:700;margin:48px 0 16px;padding-top:24px;border-top:2px solid var(--border)}
+h3{font-size:1.15rem;font-weight:600;margin:28px 0 10px}
+h4{font-size:1rem;font-weight:600;margin:20px 0 8px}
+p{margin-bottom:16px;color:#334155}
+.lead{font-size:1.1rem;color:var(--gray);margin-bottom:32px}
+.badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+pre{background:var(--dark);color:#e2e8f0;border-radius:12px;padding:24px;overflow-x:auto;margin:16px 0 24px;font-family:'JetBrains Mono',monospace;font-size:.84rem;line-height:1.8;position:relative}
+pre .label{position:absolute;top:8px;right:12px;font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:6px;letter-spacing:.5px}
+.kw{color:#93c5fd}.ty{color:#67e8f9}.st{color:#86efac}.cm{color:#64748b;font-style:italic}.an{color:#fdba74}.fn{color:#fde68a}.num{color:#c4b5fd}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px 24px;margin:20px 0}
+.warn{background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:20px 24px;margin:20px 0}
+.ok{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:12px;padding:20px 24px;margin:20px 0}
+.err{background:#fef2f2;border:1px solid #fca5a5;border-radius:12px;padding:20px 24px;margin:20px 0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.step-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center}
+.step-card .snum{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;margin:0 auto 12px}
+.step-card h4{font-size:1.1rem;margin-bottom:6px}
+.step-card p{font-size:.9rem;color:var(--gray);margin:0}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0;padding:24px;background:var(--card);border:1px solid var(--border);border-radius:16px;justify-content:center}
+.fbox{padding:12px 20px;border-radius:10px;font-weight:600;font-size:.9rem;text-align:center;border:2px solid}
+.farr{color:var(--gray);font-size:1.2rem}
+.hl-blue{background:rgba(37,99,235,.08);margin:0 -24px;padding:0 24px;display:block}
+.hl-green{background:rgba(5,150,105,.08);margin:0 -24px;padding:0 24px;display:block}
+.hl-orange{background:rgba(234,88,12,.08);margin:0 -24px;padding:0 24px;display:block}
+.hl-purple{background:rgba(124,58,237,.08);margin:0 -24px;padding:0 24px;display:block}
+.step-label{display:inline-block;padding:2px 10px;border-radius:6px;font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.callout{border-left:4px solid;padding:16px 20px;border-radius:0 12px 12px 0;margin:16px 0}
+.anatomy-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+.anatomy-table td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+.anatomy-table td:first-child{font-family:'JetBrains Mono',monospace;font-size:.82rem;white-space:nowrap;width:40%;color:var(--dark);font-weight:500}
+.anatomy-table tr:last-child td{border-bottom:none}
+.watermark{position:fixed;bottom:24px;right:28px;opacity:.06;filter:invert(1);pointer-events:none;z-index:50;width:20vw;min-width:180px;height:auto}
+@media print{.watermark{position:fixed;bottom:10px;right:10px;opacity:.1}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">&larr; Kembali ke Slides</a>
+  <span class="sep">/</span>
+  <span class="cur">AAA Pattern (Arrange-Act-Assert)</span>
+</nav>
+
+<main>
+  <div class="badge" style="background:rgba(37,99,235,.1);color:var(--blue);border:1px solid rgba(37,99,235,.2)">Module 1</div>
+  <h1>AAA Pattern</h1>
+  <p class="lead">Arrange &rarr; Act &rarr; Assert — Struktur dasar yang digunakan di SETIAP unit test, di SEMUA bahasa pemrograman. Halaman ini menjelaskan secara <strong>end-to-end</strong>: dari production code sampai test lengkap.</p>
+
+  <!-- Step Cards -->
+  <div class="grid-3">
+    <div class="step-card" style="border-top:4px solid var(--blue)">
+      <div class="snum" style="background:rgba(37,99,235,.1);color:var(--blue)">A</div>
+      <h4>Arrange</h4>
+      <p>Siapkan semua data, object, mock, dan kondisi awal yang dibutuhkan</p>
+    </div>
+    <div class="step-card" style="border-top:4px solid var(--orange)">
+      <div class="snum" style="background:rgba(234,88,12,.1);color:var(--orange)">A</div>
+      <h4>Act</h4>
+      <p>Panggil <strong>satu</strong> method/function yang sedang di-test</p>
+    </div>
+    <div class="step-card" style="border-top:4px solid var(--green)">
+      <div class="snum" style="background:rgba(5,150,105,.1);color:var(--green)">A</div>
+      <h4>Assert</h4>
+      <p>Verifikasi bahwa hasilnya sesuai yang diharapkan</p>
+    </div>
+  </div>
+
+  <!-- Diagram -->
+  <div class="flow">
+    <div class="fbox" style="background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.3);color:var(--blue)">ARRANGE<br><small style="font-weight:400">Persiapan</small></div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(234,88,12,.08);border-color:rgba(234,88,12,.3);color:var(--orange)">ACT<br><small style="font-weight:400">Eksekusi</small></div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.3);color:var(--green)">ASSERT<br><small style="font-weight:400">Verifikasi</small></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- CONTOH 1: JAVA BACKEND — END TO END -->
+  <!-- ============================================================ -->
+
+  <h2>Contoh 1: Java (Backend) — End to End</h2>
+  <p>Kita akan membuat unit test untuk class <code>PriceCalculator</code>. Mari kita mulai dari <strong>production code</strong> terlebih dahulu, baru kemudian menulis test-nya.</p>
+
+  <!-- Step A: Production Code -->
+  <h3>Step A &mdash; Lihat Production Code Dulu</h3>
+  <p>Ini adalah class yang akan kita test. Class ini <strong>sudah ada</strong> di project kita — kita tidak membuat class baru, kita hanya menulis test untuknya.</p>
+
+  <pre><span class="label" style="background:rgba(124,58,237,.2);color:#c4b5fd">PriceCalculator.java (Production Code)</span>
+<span class="kw">package</span> com.example.service;
+
+<span class="kw">public class</span> <span class="ty">PriceCalculator</span> {
+
+    <span class="cm">/**
+     * Menghitung total harga = price x quantity
+     */</span>
+    <span class="kw">public double</span> <span class="fn">calculateTotal</span>(<span class="kw">double</span> price, <span class="kw">int</span> quantity) {
+        <span class="kw">return</span> price * quantity;
+    }
+
+    <span class="cm">/**
+     * Menghitung harga setelah diskon
+     * discountPercent dalam bentuk angka: 10 = 10%
+     */</span>
+    <span class="kw">public double</span> <span class="fn">calculateDiscount</span>(<span class="kw">double</span> price, <span class="kw">double</span> discountPercent) {
+        <span class="kw">if</span> (discountPercent &lt; <span class="num">0</span> || discountPercent &gt; <span class="num">100</span>) {
+            <span class="kw">throw new</span> <span class="ty">IllegalArgumentException</span>(<span class="st">"Discount must be between 0 and 100"</span>);
+        }
+        <span class="kw">return</span> price - (price * discountPercent / <span class="num">100</span>);
+    }
+}</pre>
+
+  <div class="info">
+    <strong>Perhatikan:</strong> Class <code>PriceCalculator</code> ini sederhana — tidak punya dependency ke class lain. Jadi test-nya tidak perlu mocking. Ini contoh paling murni dari AAA pattern.
+  </div>
+
+  <!-- Step B: Complete Test Class -->
+  <h3>Step B &mdash; Buat Test Class Lengkap</h3>
+  <p>Sekarang kita tulis test-nya. Perhatikan <strong>setiap baris</strong> — tidak ada yang muncul "tiba-tiba":</p>
+
+  <pre><span class="label" style="background:rgba(37,99,235,.2);color:#93c5fd">PriceCalculatorTest.java (Test Code)</span>
+<span class="kw">package</span> com.example.service;
+
+<span class="kw">import static</span> org.junit.jupiter.api.<span class="ty">Assertions</span>.*;
+<span class="kw">import</span> org.junit.jupiter.api.<span class="ty">BeforeEach</span>;
+<span class="kw">import</span> org.junit.jupiter.api.<span class="ty">Test</span>;
+
+<span class="kw">class</span> <span class="ty">PriceCalculatorTest</span> {
+
+<span class="hl-purple">    <span class="cm">// Ini dia "calculator" — kita DEKLARASIKAN di sini sebagai field</span></span>
+<span class="hl-purple">    <span class="kw">private</span> <span class="ty">PriceCalculator</span> calculator;</span>
+
+    <span class="an">@BeforeEach</span>  <span class="cm">// dijalankan SEBELUM setiap @Test method</span>
+    <span class="kw">void</span> <span class="fn">setUp</span>() {
+<span class="hl-purple">        <span class="cm">// Buat instance BARU untuk setiap test (fresh state)</span></span>
+<span class="hl-purple">        calculator = <span class="kw">new</span> <span class="ty">PriceCalculator</span>();</span>
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">shouldCalculateTotalPrice</span>() {
+
+<span class="hl-blue">        <span class="cm">// ARRANGE — siapkan data input</span></span>
+<span class="hl-blue">        <span class="kw">double</span> price = <span class="num">100.0</span>;</span>
+<span class="hl-blue">        <span class="kw">int</span> quantity = <span class="num">3</span>;</span>
+
+<span class="hl-orange">        <span class="cm">// ACT — panggil method yang di-test</span></span>
+<span class="hl-orange">        <span class="kw">double</span> total = calculator.<span class="fn">calculateTotal</span>(price, quantity);</span>
+
+<span class="hl-green">        <span class="cm">// ASSERT — verifikasi hasilnya</span></span>
+<span class="hl-green">        <span class="fn">assertEquals</span>(<span class="num">300.0</span>, total);</span>
+    }
+}</pre>
+
+  <!-- Line by line breakdown -->
+  <h3>Step C &mdash; Bedah Baris Per Baris</h3>
+  <p>Sekarang kita jelaskan <strong>setiap variable</strong> — dari mana asalnya dan kenapa ada di sana:</p>
+
+  <table class="anatomy-table">
+    <tr>
+      <td style="color:var(--purple)">private PriceCalculator calculator;</td>
+      <td><strong>Field di test class.</strong> Ini adalah instance dari class yang mau kita test. Kita deklarasikan sebagai field supaya bisa dipakai di semua method test di class ini.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--purple)">calculator = new PriceCalculator();</td>
+      <td><strong>Di dalam @BeforeEach.</strong> Sebelum setiap test jalan, kita buat instance baru. Ini memastikan setiap test mulai dari kondisi bersih (clean state). Method <code>setUp()</code> otomatis dijalankan oleh JUnit.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--blue)">double price = 100.0;</td>
+      <td><strong>ARRANGE.</strong> Variable lokal di dalam test method. Kita tentukan sendiri nilainya — ini "data input" untuk test.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--blue)">int quantity = 3;</td>
+      <td><strong>ARRANGE.</strong> Variable lokal lainnya. Kita pilih 3 supaya hasilnya gampang dihitung manual: 100 x 3 = 300.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--orange)">double total = calculator.calculateTotal(price, quantity);</td>
+      <td><strong>ACT.</strong> Di sinilah kita <em>memanggil method yang sedang di-test</em>. <code>calculator</code> berasal dari field yang di-setup di <code>@BeforeEach</code>. <code>price</code> dan <code>quantity</code> berasal dari ARRANGE di atas.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--green)">assertEquals(300.0, total);</td>
+      <td><strong>ASSERT.</strong> Cek apakah <code>total</code> (hasil dari ACT) sama dengan <code>300.0</code> (hasil yang kita harapkan). Jika tidak sama, test FAIL.</td>
+    </tr>
+  </table>
+
+  <div class="callout" style="border-color:var(--purple);background:rgba(124,58,237,.04)">
+    <strong style="color:var(--purple)">Jadi, dari mana <code>calculator</code> itu?</strong><br>
+    <code>calculator</code> adalah <strong>field di test class</strong>, yang di-inisialisasi di method <code>@BeforeEach setUp()</code>. JUnit secara otomatis menjalankan <code>setUp()</code> sebelum setiap method <code>@Test</code>. Jadi ketika test berjalan, <code>calculator</code> sudah berisi instance <code>PriceCalculator</code> yang siap pakai.
+  </div>
+
+  <!-- Visual flow -->
+  <h3>Step D &mdash; Alur Eksekusi</h3>
+  <p>Urutan yang terjadi saat JUnit menjalankan test ini:</p>
+  <div class="flow">
+    <div class="fbox" style="background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.3);color:var(--purple);font-size:.8rem">JUnit buat<br>instance test class</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.3);color:var(--purple);font-size:.8rem">@BeforeEach<br>setUp() jalan</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.3);color:var(--blue);font-size:.8rem">ARRANGE<br>siapkan data</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(234,88,12,.08);border-color:rgba(234,88,12,.3);color:var(--orange);font-size:.8rem">ACT<br>panggil method</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.3);color:var(--green);font-size:.8rem">ASSERT<br>cek hasil</div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- CONTOH 2: JAVASCRIPT FRONTEND — END TO END -->
+  <!-- ============================================================ -->
+
+  <h2>Contoh 2: JavaScript (Frontend) — End to End</h2>
+  <p>Sekarang kita lihat contoh di dunia Frontend. Kita akan test sebuah utility function <code>formatCurrency</code>.</p>
+
+  <!-- Production Code -->
+  <h3>Step A &mdash; Production Code</h3>
+  <pre><span class="label" style="background:rgba(234,88,12,.2);color:#fdba74">utils/currency.js (Production Code)</span>
+<span class="cm">/**
+ * Format angka menjadi format mata uang Rupiah.
+ * Contoh: 1500000 &rarr; "Rp 1.500.000"
+ */</span>
+<span class="kw">export function</span> <span class="fn">formatCurrency</span>(amount) {
+    <span class="kw">if</span> (<span class="kw">typeof</span> amount !== <span class="st">'number'</span> || <span class="fn">isNaN</span>(amount)) {
+        <span class="kw">throw new</span> <span class="ty">Error</span>(<span class="st">'Amount must be a valid number'</span>);
+    }
+    <span class="kw">return</span> <span class="st">'Rp '</span> + amount.<span class="fn">toLocaleString</span>(<span class="st">'id-ID'</span>);
+}</pre>
+
+  <!-- Test Code -->
+  <h3>Step B &mdash; Complete Test File</h3>
+  <pre><span class="label" style="background:rgba(234,88,12,.2);color:#fdba74">utils/currency.test.js (Test Code)</span>
+<span class="cm">// Import function yang mau di-test</span>
+<span class="cm">// INI yang menjawab "dari mana formatCurrency berasal"</span>
+<span class="kw">import</span> { <span class="fn">formatCurrency</span> } <span class="kw">from</span> <span class="st">'./currency'</span>;
+
+<span class="fn">describe</span>(<span class="st">'formatCurrency'</span>, () =&gt; {
+
+    <span class="fn">test</span>(<span class="st">'should format number to rupiah currency'</span>, () =&gt; {
+
+<span class="hl-blue">        <span class="cm">// ARRANGE — siapkan input</span></span>
+<span class="hl-blue">        <span class="kw">const</span> amount = <span class="num">1500000</span>;</span>
+
+<span class="hl-orange">        <span class="cm">// ACT — panggil function yang di-test</span></span>
+<span class="hl-orange">        <span class="kw">const</span> result = <span class="fn">formatCurrency</span>(amount);</span>
+
+<span class="hl-green">        <span class="cm">// ASSERT — cek hasilnya</span></span>
+<span class="hl-green">        <span class="fn">expect</span>(result).<span class="fn">toBe</span>(<span class="st">'Rp 1.500.000'</span>);</span>
+    });
+
+    <span class="fn">test</span>(<span class="st">'should format zero correctly'</span>, () =&gt; {
+        <span class="kw">const</span> result = <span class="fn">formatCurrency</span>(<span class="num">0</span>);
+        <span class="fn">expect</span>(result).<span class="fn">toBe</span>(<span class="st">'Rp 0'</span>);
+    });
+
+    <span class="fn">test</span>(<span class="st">'should throw error for non-number input'</span>, () =&gt; {
+        <span class="fn">expect</span>(() =&gt; <span class="fn">formatCurrency</span>(<span class="st">'bukan angka'</span>))
+            .<span class="fn">toThrow</span>(<span class="st">'Amount must be a valid number'</span>);
+    });
+});</pre>
+
+  <h3>Step C &mdash; Bedah Baris Per Baris</h3>
+  <table class="anatomy-table">
+    <tr>
+      <td style="color:var(--purple)">import { formatCurrency } from './currency';</td>
+      <td><strong>Import.</strong> Kita import function <code>formatCurrency</code> dari file production code <code>currency.js</code>. Ini yang menjawab pertanyaan "dari mana <code>formatCurrency</code> berasal?" — dari file yang kita import.</td>
+    </tr>
+    <tr>
+      <td>describe('formatCurrency', ...)</td>
+      <td><strong>Test suite.</strong> Mengelompokkan semua test yang berhubungan dengan function <code>formatCurrency</code>. Opsional tapi disarankan untuk organisasi.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--blue)">const amount = 1500000;</td>
+      <td><strong>ARRANGE.</strong> Variable lokal. Kita tentukan sendiri nilainya sebagai input untuk test.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--orange)">const result = formatCurrency(amount);</td>
+      <td><strong>ACT.</strong> Panggil function yang di-test. <code>formatCurrency</code> berasal dari import di baris 1. <code>amount</code> berasal dari ARRANGE.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--green)">expect(result).toBe('Rp 1.500.000');</td>
+      <td><strong>ASSERT.</strong> <code>result</code> berasal dari ACT. Kita cek apakah nilainya sama dengan string yang diharapkan. Jest akan PASS jika cocok, FAIL jika tidak.</td>
+    </tr>
+  </table>
+
+  <div class="callout" style="border-color:var(--orange);background:rgba(234,88,12,.04)">
+    <strong style="color:var(--orange)">Perbedaan dengan Java:</strong><br>
+    Di JavaScript, kita tidak perlu <code>@BeforeEach</code> atau membuat instance class. Karena <code>formatCurrency</code> adalah <strong>pure function</strong> (bukan method di class), cukup import dan langsung panggil. Tapi konsep AAA-nya <strong>tetap sama persis</strong>.
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- CONTOH 3: DART FLUTTER — END TO END -->
+  <!-- ============================================================ -->
+
+  <h2>Contoh 3: Dart (Mobile / Flutter) — End to End</h2>
+  <p>Contoh di dunia Mobile. Kita akan test class <code>EmailValidator</code> di Flutter.</p>
+
+  <!-- Production Code -->
+  <h3>Step A &mdash; Production Code</h3>
+  <pre><span class="label" style="background:rgba(124,58,237,.2);color:#c4b5fd">lib/utils/email_validator.dart (Production Code)</span>
+<span class="kw">class</span> <span class="ty">EmailValidator</span> {
+
+  <span class="cm">/// Regex pattern untuk validasi email</span>
+  <span class="kw">final</span> <span class="ty">RegExp</span> _emailRegex = <span class="ty">RegExp</span>(
+    <span class="st">r'^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+'</span>,
+  );
+
+  <span class="cm">/// Return true jika email valid, false jika tidak</span>
+  <span class="kw">bool</span> <span class="fn">isValidEmail</span>(<span class="ty">String</span> email) {
+    <span class="kw">if</span> (email.<span class="fn">isEmpty</span>) <span class="kw">return false</span>;
+    <span class="kw">return</span> _emailRegex.<span class="fn">hasMatch</span>(email);
+  }
+}</pre>
+
+  <!-- Test Code -->
+  <h3>Step B &mdash; Complete Test File</h3>
+  <pre><span class="label" style="background:rgba(124,58,237,.2);color:#c4b5fd">test/utils/email_validator_test.dart (Test Code)</span>
+<span class="cm">// Import package test dari Flutter</span>
+<span class="kw">import</span> <span class="st">'package:flutter_test/flutter_test.dart'</span>;
+
+<span class="cm">// Import class yang mau di-test</span>
+<span class="cm">// INI yang menjawab "dari mana validator berasal"</span>
+<span class="kw">import</span> <span class="st">'package:my_app/utils/email_validator.dart'</span>;
+
+<span class="kw">void</span> <span class="fn">main</span>() {
+
+<span class="hl-purple">    <span class="cm">// Deklarasi variable — SAMA seperti field di Java</span></span>
+<span class="hl-purple">    <span class="kw">late</span> <span class="ty">EmailValidator</span> validator;</span>
+
+    <span class="cm">// setUp() jalan sebelum setiap test — SAMA seperti @BeforeEach di Java</span>
+    <span class="fn">setUp</span>(() {
+<span class="hl-purple">        validator = <span class="ty">EmailValidator</span>();  <span class="cm">// buat instance baru</span></span>
+    });
+
+    <span class="fn">test</span>(<span class="st">'should return true for valid email'</span>, () {
+
+<span class="hl-blue">        <span class="cm">// ARRANGE — siapkan input</span></span>
+<span class="hl-blue">        <span class="kw">final</span> email = <span class="st">'user@example.com'</span>;</span>
+
+<span class="hl-orange">        <span class="cm">// ACT — panggil method yang di-test</span></span>
+<span class="hl-orange">        <span class="kw">final</span> result = validator.<span class="fn">isValidEmail</span>(email);</span>
+
+<span class="hl-green">        <span class="cm">// ASSERT — cek hasilnya</span></span>
+<span class="hl-green">        <span class="fn">expect</span>(result, <span class="fn">isTrue</span>);</span>
+    });
+
+    <span class="fn">test</span>(<span class="st">'should return false for empty string'</span>, () {
+        <span class="kw">final</span> result = validator.<span class="fn">isValidEmail</span>(<span class="st">''</span>);
+        <span class="fn">expect</span>(result, <span class="fn">isFalse</span>);
+    });
+
+    <span class="fn">test</span>(<span class="st">'should return false for invalid email'</span>, () {
+        <span class="kw">final</span> result = validator.<span class="fn">isValidEmail</span>(<span class="st">'bukan-email'</span>);
+        <span class="fn">expect</span>(result, <span class="fn">isFalse</span>);
+    });
+}</pre>
+
+  <h3>Step C &mdash; Bedah Baris Per Baris</h3>
+  <table class="anatomy-table">
+    <tr>
+      <td style="color:var(--purple)">import '.../email_validator.dart';</td>
+      <td><strong>Import.</strong> Kita import class <code>EmailValidator</code> dari production code. Tanpa ini, Dart tidak tahu class apa yang kita maksud.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--purple)">late EmailValidator validator;</td>
+      <td><strong>Deklarasi variable.</strong> <code>late</code> artinya "akan diisi nanti" (di <code>setUp</code>). Ini setara dengan <code>private PriceCalculator calculator;</code> di Java.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--purple)">validator = EmailValidator();</td>
+      <td><strong>Di dalam setUp().</strong> Sebelum setiap test, kita buat instance baru. Sama persis seperti <code>@BeforeEach</code> di Java.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--blue)">final email = 'user@example.com';</td>
+      <td><strong>ARRANGE.</strong> Variable lokal sebagai input test. Kita pilih email yang valid karena ini positive test.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--orange)">final result = validator.isValidEmail(email);</td>
+      <td><strong>ACT.</strong> <code>validator</code> berasal dari <code>setUp()</code>. <code>email</code> berasal dari ARRANGE. Kita simpan hasilnya di <code>result</code>.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--green)">expect(result, isTrue);</td>
+      <td><strong>ASSERT.</strong> Cek apakah <code>result</code> (dari ACT) bernilai <code>true</code>. Jika tidak, test FAIL.</td>
+    </tr>
+  </table>
+
+
+  <!-- ============================================================ -->
+  <!-- CONTOH 4: JAVA + MOCKITO (DEPENDENCY) — END TO END -->
+  <!-- ============================================================ -->
+
+  <h2>Contoh 4: Java + Mockito (Dengan Dependency) — End to End</h2>
+  <p>Ini contoh yang <strong>lebih mendekati real project</strong>. Ketika class yang kita test punya dependency ke class lain, kita harus <strong>mock</strong> dependency tersebut.</p>
+
+  <div class="warn">
+    <strong>Kapan butuh Mocking?</strong><br>
+    Ketika class yang di-test bergantung pada class lain (misalnya Service bergantung pada Repository). Kita <strong>buat tiruan (mock)</strong> dari dependency tersebut supaya test terisolasi — hanya menguji logic di class yang di-test, bukan dependency-nya.
+  </div>
+
+  <!-- Production Code -->
+  <h3>Step A &mdash; Production Code (2 Class)</h3>
+  <p>Pertama, lihat <strong>2 class</strong> yang terlibat:</p>
+
+  <pre><span class="label" style="background:rgba(124,58,237,.2);color:#c4b5fd">ProductRepository.java (Dependency / Interface)</span>
+<span class="kw">package</span> com.example.repository;
+
+<span class="kw">import</span> java.util.<span class="ty">Optional</span>;
+
+<span class="kw">public interface</span> <span class="ty">ProductRepository</span> {
+    <span class="ty">Optional</span>&lt;<span class="ty">Product</span>&gt; <span class="fn">findById</span>(<span class="ty">Long</span> id);
+}</pre>
+
+  <pre><span class="label" style="background:rgba(124,58,237,.2);color:#c4b5fd">ProductService.java (Class yang di-test)</span>
+<span class="kw">package</span> com.example.service;
+
+<span class="kw">import</span> com.example.repository.<span class="ty">ProductRepository</span>;
+
+<span class="an">@Service</span>
+<span class="kw">public class</span> <span class="ty">ProductService</span> {
+
+    <span class="cm">// Dependency — service ini BUTUH repository untuk bekerja</span>
+    <span class="kw">private final</span> <span class="ty">ProductRepository</span> productRepository;
+
+    <span class="cm">// Dependency di-inject lewat constructor</span>
+    <span class="kw">public</span> <span class="fn">ProductService</span>(<span class="ty">ProductRepository</span> productRepository) {
+        <span class="kw">this</span>.productRepository = productRepository;
+    }
+
+    <span class="kw">public</span> <span class="ty">Product</span> <span class="fn">findById</span>(<span class="ty">Long</span> id) {
+        <span class="kw">return</span> productRepository.<span class="fn">findById</span>(id)
+            .<span class="fn">orElseThrow</span>(() -&gt; <span class="kw">new</span> <span class="ty">ProductNotFoundException</span>(
+                <span class="st">"Product not found with id: "</span> + id));
+    }
+}</pre>
+
+  <div class="callout" style="border-color:var(--blue);background:rgba(37,99,235,.04)">
+    <strong style="color:var(--blue)">Hubungan antar class:</strong><br>
+    <code>ProductService</code> bergantung pada <code>ProductRepository</code>. Di production, Repository berbicara ke database. Tapi di test, kita <strong>tidak mau pakai database sungguhan</strong>. Jadi kita buat <strong>tiruan (mock)</strong> dari Repository.
+  </div>
+
+  <!-- Complete Test Class -->
+  <h3>Step B &mdash; Complete Test Class</h3>
+  <pre><span class="label" style="background:rgba(37,99,235,.2);color:#93c5fd">ProductServiceTest.java (Test Code)</span>
+<span class="kw">package</span> com.example.service;
+
+<span class="kw">import static</span> org.junit.jupiter.api.<span class="ty">Assertions</span>.*;
+<span class="kw">import static</span> org.mockito.<span class="ty">Mockito</span>.*;
+
+<span class="kw">import</span> java.util.<span class="ty">Optional</span>;
+<span class="kw">import</span> org.junit.jupiter.api.<span class="ty">Test</span>;
+<span class="kw">import</span> org.junit.jupiter.api.extension.<span class="ty">ExtendWith</span>;
+<span class="kw">import</span> org.mockito.<span class="ty">InjectMocks</span>;
+<span class="kw">import</span> org.mockito.<span class="ty">Mock</span>;
+<span class="kw">import</span> org.mockito.junit.jupiter.<span class="ty">MockitoExtension</span>;
+
+<span class="an">@ExtendWith</span>(<span class="ty">MockitoExtension</span>.<span class="kw">class</span>)  <span class="cm">// aktifkan Mockito di JUnit 5</span>
+<span class="kw">class</span> <span class="ty">ProductServiceTest</span> {
+
+<span class="hl-purple">    <span class="an">@Mock</span>  <span class="cm">// buat TIRUAN dari ProductRepository</span></span>
+<span class="hl-purple">    <span class="kw">private</span> <span class="ty">ProductRepository</span> productRepository;</span>
+
+<span class="hl-purple">    <span class="an">@InjectMocks</span>  <span class="cm">// buat instance ASLI ProductService</span></span>
+<span class="hl-purple">    <span class="kw">private</span> <span class="ty">ProductService</span> productService;</span>
+    <span class="cm">// Mockito otomatis inject productRepository (mock) ke productService</span>
+    <span class="cm">// Setara dengan: new ProductService(productRepository)</span>
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">findById_WhenExists_ShouldReturnProduct</span>() {
+
+<span class="hl-blue">        <span class="cm">// ARRANGE — siapkan data DAN konfigurasi mock</span></span>
+<span class="hl-blue">        <span class="ty">Product</span> product = <span class="kw">new</span> <span class="ty">Product</span>(<span class="num">1L</span>, <span class="st">"Laptop"</span>, <span class="num">15000000.0</span>);</span>
+<span class="hl-blue">        <span class="cm">// Ketika repository.findById(1L) dipanggil, kembalikan product ini</span></span>
+<span class="hl-blue">        <span class="fn">when</span>(productRepository.<span class="fn">findById</span>(<span class="num">1L</span>))</span>
+<span class="hl-blue">            .<span class="fn">thenReturn</span>(<span class="ty">Optional</span>.<span class="fn">of</span>(product));</span>
+
+<span class="hl-orange">        <span class="cm">// ACT — panggil method service yang di-test</span></span>
+<span class="hl-orange">        <span class="ty">Product</span> result = productService.<span class="fn">findById</span>(<span class="num">1L</span>);</span>
+
+<span class="hl-green">        <span class="cm">// ASSERT — verifikasi return value</span></span>
+<span class="hl-green">        <span class="fn">assertNotNull</span>(result);</span>
+<span class="hl-green">        <span class="fn">assertEquals</span>(<span class="st">"Laptop"</span>, result.<span class="fn">getName</span>());</span>
+<span class="hl-green">        <span class="fn">assertEquals</span>(<span class="num">15000000.0</span>, result.<span class="fn">getPrice</span>());</span>
+    }
+}</pre>
+
+  <!-- Detailed breakdown -->
+  <h3>Step C &mdash; Bedah Baris Per Baris</h3>
+  <table class="anatomy-table">
+    <tr>
+      <td style="color:var(--purple)">@ExtendWith(MockitoExtension.class)</td>
+      <td><strong>Annotation di class.</strong> Memberitahu JUnit 5 untuk mengaktifkan Mockito. Tanpa ini, <code>@Mock</code> dan <code>@InjectMocks</code> tidak akan bekerja.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--purple)">@Mock ProductRepository productRepository;</td>
+      <td><strong>Buat tiruan.</strong> Mockito membuat object palsu yang "pura-pura" jadi ProductRepository. Object ini tidak benar-benar mengakses database — dia hanya return apa yang kita suruh (via <code>when().thenReturn()</code>).</td>
+    </tr>
+    <tr>
+      <td style="color:var(--purple)">@InjectMocks ProductService productService;</td>
+      <td><strong>Buat instance asli + inject mock.</strong> Mockito membuat <code>new ProductService(productRepository)</code> secara otomatis, dimana <code>productRepository</code> adalah mock yang dibuat di atas. Jadi <code>productService</code> adalah <strong>instance asli</strong> yang menerima <strong>dependency palsu</strong>.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--blue)">Product product = new Product(...);</td>
+      <td><strong>ARRANGE.</strong> Buat object Product sebagai data test. Object ini akan "dikembalikan" oleh mock repository.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--blue)">when(productRepository.findById(1L)).thenReturn(Optional.of(product));</td>
+      <td><strong>ARRANGE (konfigurasi mock).</strong> "Ketika <code>findById(1L)</code> dipanggil di mock repository, kembalikan <code>Optional.of(product)</code>". Ini mengatur perilaku tiruan.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--orange)">Product result = productService.findById(1L);</td>
+      <td><strong>ACT.</strong> Panggil method <strong>yang sedang di-test</strong>. Di dalam method ini, <code>productService</code> akan memanggil <code>productRepository.findById(1L)</code> — yang sudah kita atur untuk return data test kita.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--green)">assertNotNull(result);</td>
+      <td><strong>ASSERT.</strong> Pastikan result bukan null.</td>
+    </tr>
+    <tr>
+      <td style="color:var(--green)">assertEquals("Laptop", result.getName());</td>
+      <td><strong>ASSERT.</strong> Pastikan nama product sesuai. <code>result</code> berasal dari ACT, <code>"Laptop"</code> adalah nilai yang kita expect.</td>
+    </tr>
+  </table>
+
+  <div class="callout" style="border-color:var(--green);background:rgba(5,150,105,.04)">
+    <strong style="color:var(--green)">Rangkuman — Dari mana setiap variable:</strong><br><br>
+    <code style="color:var(--purple)">productRepository</code> &larr; dibuat oleh Mockito (<code>@Mock</code>), bukan kita yang <code>new</code><br>
+    <code style="color:var(--purple)">productService</code> &larr; dibuat oleh Mockito (<code>@InjectMocks</code>), otomatis terima mock repo<br>
+    <code style="color:var(--blue)">product</code> &larr; kita buat manual di ARRANGE sebagai data test<br>
+    <code style="color:var(--orange)">result</code> &larr; hasil dari ACT (panggil <code>productService.findById</code>)<br>
+    <code style="color:var(--green)">"Laptop"</code>, <code style="color:var(--green)">15000000.0</code> &larr; nilai yang kita harapkan (expected values)
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- ANTI-PATTERN -->
+  <!-- ============================================================ -->
+
+  <h2>Anti-Pattern: Jangan Lakukan Ini!</h2>
+  <div class="grid-2">
+    <div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:12px;padding:20px">
+      <strong style="color:var(--red)">&#10008; SALAH — Campur aduk</strong>
+      <pre style="background:#1e1e1e;margin-top:12px;font-size:.78rem;line-height:1.7">
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">testProduct</span>() {
+  <span class="cm">// Arrange + Act + Assert campur!</span>
+  <span class="fn">assertEquals</span>(<span class="st">"Laptop"</span>,
+    service.<span class="fn">findById</span>(<span class="num">1L</span>).<span class="fn">getName</span>());
+  <span class="cm">// Lalu test lain di method yang sama</span>
+  service.<span class="fn">save</span>(<span class="kw">new</span> <span class="ty">Product</span>());
+  <span class="fn">assertNotNull</span>(service.<span class="fn">findAll</span>());
+}</pre>
+      <p style="font-size:.85rem;margin-top:8px;margin-bottom:0;color:#991b1b">Multiple actions + assertions = test yang brittle dan sulit debug. Ketika FAIL, kita tidak tahu bagian mana yang salah.</p>
+    </div>
+    <div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:12px;padding:20px">
+      <strong style="color:var(--green)">&#10004; BENAR — AAA yang jelas</strong>
+      <pre style="background:#1e1e1e;margin-top:12px;font-size:.78rem;line-height:1.7">
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">findById_ShouldReturnProduct</span>() {
+  <span class="cm">// Arrange — satu fokus saja</span>
+  <span class="ty">Product</span> p = <span class="kw">new</span> <span class="ty">Product</span>(<span class="num">1L</span>, <span class="st">"Laptop"</span>);
+  <span class="fn">when</span>(repo.<span class="fn">findById</span>(<span class="num">1L</span>))
+    .<span class="fn">thenReturn</span>(<span class="ty">Optional</span>.<span class="fn">of</span>(p));
+
+  <span class="cm">// Act — satu method call</span>
+  <span class="ty">Product</span> result = svc.<span class="fn">findById</span>(<span class="num">1L</span>);
+
+  <span class="cm">// Assert — cek hasil act</span>
+  <span class="fn">assertEquals</span>(<span class="st">"Laptop"</span>,
+    result.<span class="fn">getName</span>());
+}</pre>
+      <p style="font-size:.85rem;margin-top:8px;margin-bottom:0;color:#065f46">Satu action, assertion jelas, mudah debug. Ketika FAIL, langsung tahu <code>findById</code> yang bermasalah.</p>
+    </div>
+  </div>
+
+
+  <!-- ============================================================ -->
+  <!-- RINGKASAN POLA ACROSS ALL PLATFORMS -->
+  <!-- ============================================================ -->
+
+  <h2>Ringkasan: Pola AAA di 3 Platform</h2>
+  <p>Perhatikan polanya — <strong>konsep AAA sama persis</strong>, yang berbeda hanya syntax:</p>
+
+  <table class="anatomy-table" style="font-size:.85rem">
+    <tr style="background:var(--dark);color:#fff">
+      <td style="border:none;font-weight:700;font-family:'Inter',sans-serif">Aspek</td>
+      <td style="border:none;font-weight:700;font-family:'Inter',sans-serif;color:#93c5fd">Java (Backend)</td>
+      <td style="border:none;font-weight:700;font-family:'Inter',sans-serif;color:#fdba74">JavaScript (FE)</td>
+      <td style="border:none;font-weight:700;font-family:'Inter',sans-serif;color:#c4b5fd">Dart (Mobile)</td>
+    </tr>
+    <tr>
+      <td style="font-family:'Inter',sans-serif;font-weight:600">Instance dari mana?</td>
+      <td>@BeforeEach setUp()</td>
+      <td>import function</td>
+      <td>setUp(() { ... })</td>
+    </tr>
+    <tr>
+      <td style="font-family:'Inter',sans-serif;font-weight:600">Arrange</td>
+      <td>Variable lokal + when().thenReturn()</td>
+      <td>Variable lokal (const)</td>
+      <td>Variable lokal (final)</td>
+    </tr>
+    <tr>
+      <td style="font-family:'Inter',sans-serif;font-weight:600">Act</td>
+      <td>result = object.method()</td>
+      <td>result = function()</td>
+      <td>result = object.method()</td>
+    </tr>
+    <tr>
+      <td style="font-family:'Inter',sans-serif;font-weight:600">Assert</td>
+      <td>assertEquals(expected, actual)</td>
+      <td>expect(actual).toBe(expected)</td>
+      <td>expect(actual, expected)</td>
+    </tr>
+  </table>
+
+  <div class="info" style="text-align:center;font-size:1.1rem;padding:28px">
+    <strong>Kuasai konsep AAA, dan kamu bisa menulis test di bahasa apapun.</strong><br>
+    <span style="font-size:.9rem;color:var(--gray)">Yang berubah hanya syntax-nya. Polanya tetap: Arrange &rarr; Act &rarr; Assert.</span>
+  </div>
+
+
+  <div style="margin-top:40px;padding-top:24px;border-top:2px solid var(--border);text-align:center">
+    <a href="detail-why-unit-test.html" style="color:var(--blue);text-decoration:none;font-weight:600">&larr; Sebelumnya</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="index.html" style="color:var(--blue);text-decoration:none;font-weight:600">Slides</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="detail-positive-negative.html" style="color:var(--blue);text-decoration:none;font-weight:600">Selanjutnya &rarr;</a>
+  </div>
+</main>
+<img src="indivara-logo.png" alt="Indivara" class="watermark">
+</body>
+</html>

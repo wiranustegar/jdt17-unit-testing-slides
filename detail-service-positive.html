@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Positive Tests — Unit Testing Mastery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--green:#059669;--purple:#7c3aed;--dark:#0f172a;--gray:#64748b;--red:#dc2626;--orange:#ea580c;--bg:#f8fafc;--card:#fff;--border:#e2e8f0}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);line-height:1.7}
+.topnav{background:var(--dark);padding:14px 32px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.topnav a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+.topnav a:hover{color:#fff}
+.topnav .sep{color:rgba(255,255,255,.3)}
+.topnav .cur{color:#fff;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:2.2rem;font-weight:800;margin-bottom:8px}
+h2{font-size:1.5rem;font-weight:700;margin:40px 0 16px;padding-top:24px;border-top:2px solid var(--border)}
+h3{font-size:1.15rem;font-weight:600;margin:24px 0 10px}
+p{margin-bottom:16px;color:#334155}
+.lead{font-size:1.1rem;color:var(--gray);margin-bottom:32px}
+.badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+pre{background:var(--dark);color:#e2e8f0;border-radius:12px;padding:24px;overflow-x:auto;margin:16px 0 24px;font-family:'JetBrains Mono',monospace;font-size:.84rem;line-height:1.8;position:relative}
+pre .label{position:absolute;top:8px;right:12px;font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:6px;letter-spacing:.5px}
+.kw{color:#93c5fd}.ty{color:#67e8f9}.st{color:#86efac}.cm{color:#64748b;font-style:italic}.an{color:#fdba74}.fn{color:#fde68a}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px 24px;margin:20px 0}
+.ok{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:12px;padding:20px 24px;margin:20px 0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th{background:var(--dark);color:#fff;padding:12px 16px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
+td{padding:12px 16px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0;padding:24px;background:var(--card);border:1px solid var(--border);border-radius:16px;justify-content:center}
+.fbox{padding:12px 20px;border-radius:10px;font-weight:600;font-size:.9rem;text-align:center;border:2px solid}
+.farr{color:var(--gray);font-size:1.2rem}
+.test-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:12px 12px 0 0;font-weight:700}
+.test-body{border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:0;margin-bottom:24px}
+.test-body pre{border-radius:0 0 12px 12px;margin:0}
+.watermark{position:fixed;bottom:24px;right:28px;opacity:.06;filter:invert(1);pointer-events:none;z-index:50;width:20vw;min-width:180px;height:auto}
+@media print{.watermark{position:fixed;bottom:10px;right:10px;opacity:.1}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">&larr; Kembali ke Slides</a>
+  <span class="sep">/</span>
+  <span class="cur">Module 3: Service — Positive Tests</span>
+</nav>
+
+<main>
+  <div class="badge" style="background:rgba(124,58,237,.1);color:var(--purple);border:1px solid rgba(124,58,237,.2)">Module 3</div>
+  <h1>&#10004; Service — Positive Tests</h1>
+  <p class="lead">Testing business logic ketika semua berjalan benar. Service test = pure Java, tanpa HTTP layer.</p>
+
+  <!-- Architecture -->
+  <div class="flow">
+    <div class="fbox" style="background:rgba(255,255,255,.05);border-color:var(--border);color:var(--gray);font-size:.85rem">Controller</div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(124,58,237,.1);border-color:rgba(124,58,237,.4);color:var(--purple);font-size:.85rem">SERVICE<br><small style="font-weight:400">yang di-test</small></div>
+    <div class="farr">&rarr;</div>
+    <div class="fbox" style="background:rgba(255,255,255,.05);border-color:var(--border);color:var(--gray);font-size:.85rem">Repository<br><small style="font-weight:400">di-mock</small></div>
+  </div>
+
+  <!-- Key Difference -->
+  <div class="grid-2">
+    <div class="card" style="border-left:4px solid var(--green)">
+      <h3 style="margin-top:0">Controller Test</h3>
+      <p style="margin-bottom:0;font-size:.95rem">Pakai <code>MockMvc</code> untuk simulasi HTTP. Assert HTTP status + JSON body.</p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--purple)">
+      <h3 style="margin-top:0">Service Test</h3>
+      <p style="margin-bottom:0;font-size:.95rem">Panggil method langsung. Assert return value + exception. <strong>Lebih sederhana!</strong></p>
+    </div>
+  </div>
+
+  <!-- Production Code -->
+  <h2>Production Code: ProductService</h2>
+  <pre><span class="label" style="background:rgba(124,58,237,.2);color:#c4b5fd">ProductService.java</span>
+<span class="an">@Service</span>
+<span class="kw">public class</span> <span class="ty">ProductService</span> {
+
+    <span class="kw">private final</span> <span class="ty">ProductRepository</span> productRepository;
+
+    <span class="kw">public</span> <span class="fn">ProductService</span>(<span class="ty">ProductRepository</span> productRepository) {
+        <span class="kw">this</span>.productRepository = productRepository;
+    }
+
+    <span class="kw">public</span> <span class="ty">List</span>&lt;<span class="ty">Product</span>&gt; <span class="fn">findAll</span>() {
+        <span class="kw">return</span> productRepository.<span class="fn">findAll</span>();
+    }
+
+    <span class="kw">public</span> <span class="ty">Product</span> <span class="fn">findById</span>(<span class="ty">Long</span> id) {
+        <span class="kw">return</span> productRepository.<span class="fn">findById</span>(id)
+            .<span class="fn">orElseThrow</span>(() -&gt; <span class="kw">new</span> <span class="ty">ProductNotFoundException</span>(
+                <span class="st">"Product not found with id: "</span> + id));
+    }
+
+    <span class="kw">public</span> <span class="ty">Product</span> <span class="fn">save</span>(<span class="ty">Product</span> product) {
+        <span class="kw">if</span> (product.<span class="fn">getPrice</span>() != <span class="kw">null</span> && product.<span class="fn">getPrice</span>() &lt; <span style="color:#c4b5fd">0</span>) {
+            <span class="kw">throw new</span> <span class="ty">IllegalArgumentException</span>(<span class="st">"Price cannot be negative"</span>);
+        }
+        <span class="kw">return</span> productRepository.<span class="fn">save</span>(product);
+    }
+
+    <span class="kw">public</span> <span class="ty">Product</span> <span class="fn">update</span>(<span class="ty">Long</span> id, <span class="ty">Product</span> product) {
+        <span class="ty">Product</span> existing = <span class="fn">findById</span>(id);
+        existing.<span class="fn">setName</span>(product.<span class="fn">getName</span>());
+        existing.<span class="fn">setPrice</span>(product.<span class="fn">getPrice</span>());
+        <span class="kw">return</span> productRepository.<span class="fn">save</span>(existing);
+    }
+
+    <span class="kw">public void</span> <span class="fn">deleteById</span>(<span class="ty">Long</span> id) {
+        <span class="ty">Product</span> product = <span class="fn">findById</span>(id);
+        productRepository.<span class="fn">delete</span>(product);
+    }
+}</pre>
+
+  <!-- Test Setup -->
+  <h2>Test Setup</h2>
+  <pre><span class="label" style="background:rgba(124,58,237,.2);color:#c4b5fd">ProductServiceTest.java</span>
+<span class="an">@ExtendWith</span>(<span class="ty">MockitoExtension</span>.<span class="kw">class</span>)  <span class="cm">// Enable Mockito</span>
+<span class="kw">class</span> <span class="ty">ProductServiceTest</span> {
+
+    <span class="an">@Mock</span>                                <span class="cm">// buat tiruan (fake)</span>
+    <span class="kw">private</span> <span class="ty">ProductRepository</span> productRepository;
+
+    <span class="an">@InjectMocks</span>                         <span class="cm">// buat instance asli + inject mock</span>
+    <span class="kw">private</span> <span class="ty">ProductService</span> productService;
+}</pre>
+
+  <div class="info">
+    <strong>@Mock vs @MockBean vs @InjectMocks:</strong><br>
+    &bull; <code>@Mock</code> — Mockito murni, buat tiruan object (Service test)<br>
+    &bull; <code>@MockBean</code> — Spring Boot, replace bean di context (Controller test)<br>
+    &bull; <code>@InjectMocks</code> — buat instance asli lalu inject semua @Mock ke dalamnya
+  </div>
+
+  <!-- Anatomy Table -->
+  <h3>Dari Mana Setiap Variable?</h3>
+  <table style="font-size:.9rem">
+    <thead><tr><th>Variable</th><th>Dari Mana</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>@ExtendWith(MockitoExtension.class)</code></td>
+        <td>Annotation di test class</td>
+        <td>Aktifkan Mockito di JUnit 5. Tanpa ini, <code>@Mock</code> dan <code>@InjectMocks</code> tidak akan bekerja.</td>
+      </tr>
+      <tr>
+        <td><code>productRepository</code></td>
+        <td><code>@Mock</code> (Mockito)</td>
+        <td>Mockito membuat <strong>tiruan</strong> dari ProductRepository. Object ini tidak akses database — hanya return apa yang kita konfigurasi via <code>when().thenReturn()</code>.</td>
+      </tr>
+      <tr>
+        <td><code>productService</code></td>
+        <td><code>@InjectMocks</code> (Mockito)</td>
+        <td>Mockito membuat <strong>instance asli</strong> ProductService, lalu otomatis inject <code>productRepository</code> (mock) ke dalamnya. Setara dengan: <code>new ProductService(productRepository)</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card" style="border-left:4px solid var(--purple)">
+    <strong>Perbedaan kunci dengan Controller test:</strong><br>
+    Controller test pakai <code>@WebMvcTest</code> + <code>@MockBean</code> + <code>MockMvc</code> (butuh Spring context).<br>
+    Service test pakai <code>@ExtendWith</code> + <code>@Mock</code> + <code>@InjectMocks</code> (pure Mockito, <strong>tanpa Spring</strong> = lebih cepat).
+  </div>
+
+  <!-- Test 1 -->
+  <h2>Test 1: findAll() — Return List</h2>
+  <div class="test-header" style="background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.2)">
+    <span style="color:var(--green);font-size:1.2rem">&#10004;</span>
+    <span>findAll() &rarr; Return list of products</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">findAll_ShouldReturnAllProducts</span>() {
+    <span class="cm">// ARRANGE</span>
+    <span class="ty">List</span>&lt;<span class="ty">Product</span>&gt; products = <span class="ty">List</span>.<span class="fn">of</span>(
+            <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">1L</span>, <span class="st">"Laptop"</span>, <span style="color:#c4b5fd">15000000.0</span>),
+            <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">2L</span>, <span class="st">"Mouse"</span>, <span style="color:#c4b5fd">250000.0</span>)
+    );
+    <span class="fn">when</span>(productRepository.<span class="fn">findAll</span>()).<span class="fn">thenReturn</span>(products);
+
+    <span class="cm">// ACT</span>
+    <span class="ty">List</span>&lt;<span class="ty">Product</span>&gt; result = productService.<span class="fn">findAll</span>();
+
+    <span class="cm">// ASSERT</span>
+    <span class="fn">assertNotNull</span>(result);
+    <span class="fn">assertEquals</span>(<span style="color:#c4b5fd">2</span>, result.<span class="fn">size</span>());
+    <span class="fn">assertEquals</span>(<span class="st">"Laptop"</span>, result.<span class="fn">get</span>(<span style="color:#c4b5fd">0</span>).<span class="fn">getName</span>());
+    <span class="fn">verify</span>(productRepository, <span class="fn">times</span>(<span style="color:#c4b5fd">1</span>)).<span class="fn">findAll</span>();
+}</pre>
+  </div>
+
+  <div class="ok">
+    <strong>Bandingkan dengan Controller test:</strong><br>
+    &bull; Controller: <code>mockMvc.perform(get(...)).andExpect(status().isOk())</code><br>
+    &bull; Service: <code>List result = service.findAll(); assertEquals(2, result.size());</code><br><br>
+    Service test <strong>langsung panggil method</strong> dan <strong>cek return value</strong>. Tidak ada HTTP.
+  </div>
+
+  <!-- Test 2 -->
+  <h2>Test 2: findById() — Product Ditemukan</h2>
+  <div class="test-header" style="background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.2)">
+    <span style="color:var(--green);font-size:1.2rem">&#10004;</span>
+    <span>findById(1L) &rarr; Return product object</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">findById_WhenExists_ShouldReturnProduct</span>() {
+    <span class="cm">// ARRANGE</span>
+    <span class="ty">Product</span> product = <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">1L</span>, <span class="st">"Laptop"</span>, <span style="color:#c4b5fd">15000000.0</span>);
+    <span class="fn">when</span>(productRepository.<span class="fn">findById</span>(<span style="color:#c4b5fd">1L</span>))
+        .<span class="fn">thenReturn</span>(<span class="ty">Optional</span>.<span class="fn">of</span>(product));
+
+    <span class="cm">// ACT</span>
+    <span class="ty">Product</span> result = productService.<span class="fn">findById</span>(<span style="color:#c4b5fd">1L</span>);
+
+    <span class="cm">// ASSERT</span>
+    <span class="fn">assertNotNull</span>(result);
+    <span class="fn">assertEquals</span>(<span class="st">"Laptop"</span>, result.<span class="fn">getName</span>());
+    <span class="fn">assertEquals</span>(<span style="color:#c4b5fd">15000000.0</span>, result.<span class="fn">getPrice</span>());
+}</pre>
+  </div>
+
+  <div class="info">
+    <strong>Perhatikan <code>Optional.of()</code>:</strong><br>
+    Repository JPA mengembalikan <code>Optional&lt;Product&gt;</code>. Pada positive test, kita mock dengan <code>Optional.of(product)</code> — artinya data ditemukan. Pada negative test nanti, kita mock dengan <code>Optional.empty()</code>.
+  </div>
+
+  <!-- Test 3 -->
+  <h2>Test 3: save() — Berhasil Simpan</h2>
+  <div class="test-header" style="background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.2)">
+    <span style="color:var(--green);font-size:1.2rem">&#10004;</span>
+    <span>save(validProduct) &rarr; Return saved product with ID</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">save_WithValidProduct_ShouldReturnSavedProduct</span>() {
+    <span class="cm">// ARRANGE</span>
+    <span class="ty">Product</span> input = <span class="kw">new</span> <span class="ty">Product</span>(<span class="kw">null</span>, <span class="st">"Keyboard"</span>, <span style="color:#c4b5fd">500000.0</span>);
+    <span class="ty">Product</span> saved = <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">1L</span>, <span class="st">"Keyboard"</span>, <span style="color:#c4b5fd">500000.0</span>);
+    <span class="fn">when</span>(productRepository.<span class="fn">save</span>(<span class="fn">any</span>(<span class="ty">Product</span>.<span class="kw">class</span>)))
+        .<span class="fn">thenReturn</span>(saved);
+
+    <span class="cm">// ACT</span>
+    <span class="ty">Product</span> result = productService.<span class="fn">save</span>(input);
+
+    <span class="cm">// ASSERT</span>
+    <span class="fn">assertNotNull</span>(result);
+    <span class="fn">assertEquals</span>(<span style="color:#c4b5fd">1L</span>, result.<span class="fn">getId</span>());
+    <span class="fn">assertEquals</span>(<span class="st">"Keyboard"</span>, result.<span class="fn">getName</span>());
+    <span class="fn">verify</span>(productRepository, <span class="fn">times</span>(<span style="color:#c4b5fd">1</span>)).<span class="fn">save</span>(input);
+}</pre>
+  </div>
+
+  <!-- Test 4 -->
+  <h2>Test 4: update() — Berhasil Update</h2>
+  <div class="test-header" style="background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.2)">
+    <span style="color:var(--green);font-size:1.2rem">&#10004;</span>
+    <span>update(1L, newData) &rarr; Return updated product</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">update_WhenProductExists_ShouldReturnUpdatedProduct</span>() {
+    <span class="cm">// ARRANGE</span>
+    <span class="ty">Product</span> existing = <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">1L</span>, <span class="st">"Old Name"</span>, <span style="color:#c4b5fd">100000.0</span>);
+    <span class="ty">Product</span> updateData = <span class="kw">new</span> <span class="ty">Product</span>(<span class="kw">null</span>, <span class="st">"New Name"</span>, <span style="color:#c4b5fd">200000.0</span>);
+    <span class="ty">Product</span> updated = <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">1L</span>, <span class="st">"New Name"</span>, <span style="color:#c4b5fd">200000.0</span>);
+
+    <span class="fn">when</span>(productRepository.<span class="fn">findById</span>(<span style="color:#c4b5fd">1L</span>))
+        .<span class="fn">thenReturn</span>(<span class="ty">Optional</span>.<span class="fn">of</span>(existing));
+    <span class="fn">when</span>(productRepository.<span class="fn">save</span>(<span class="fn">any</span>(<span class="ty">Product</span>.<span class="kw">class</span>)))
+        .<span class="fn">thenReturn</span>(updated);
+
+    <span class="cm">// ACT</span>
+    <span class="ty">Product</span> result = productService.<span class="fn">update</span>(<span style="color:#c4b5fd">1L</span>, updateData);
+
+    <span class="cm">// ASSERT</span>
+    <span class="fn">assertEquals</span>(<span class="st">"New Name"</span>, result.<span class="fn">getName</span>());
+    <span class="fn">assertEquals</span>(<span style="color:#c4b5fd">200000.0</span>, result.<span class="fn">getPrice</span>());
+}</pre>
+  </div>
+
+  <div class="info">
+    <strong>Perhatikan ARRANGE yang lebih kompleks:</strong><br>
+    Update butuh <strong>2 mock</strong>:<br>
+    1. <code>findById</code> — untuk mendapatkan data existing<br>
+    2. <code>save</code> — untuk menyimpan perubahan<br><br>
+    Ini karena method <code>update()</code> secara internal memanggil <code>findById()</code> terlebih dahulu.
+  </div>
+
+  <!-- Test 5 -->
+  <h2>Test 5: deleteById() — Berhasil Hapus</h2>
+  <div class="test-header" style="background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.2)">
+    <span style="color:var(--green);font-size:1.2rem">&#10004;</span>
+    <span>deleteById(1L) &rarr; Delete successfully (void)</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">deleteById_WhenExists_ShouldDeleteSuccessfully</span>() {
+    <span class="cm">// ARRANGE</span>
+    <span class="ty">Product</span> product = <span class="kw">new</span> <span class="ty">Product</span>(<span style="color:#c4b5fd">1L</span>, <span class="st">"Laptop"</span>, <span style="color:#c4b5fd">15000000.0</span>);
+    <span class="fn">when</span>(productRepository.<span class="fn">findById</span>(<span style="color:#c4b5fd">1L</span>))
+        .<span class="fn">thenReturn</span>(<span class="ty">Optional</span>.<span class="fn">of</span>(product));
+    <span class="fn">doNothing</span>().<span class="fn">when</span>(productRepository).<span class="fn">delete</span>(product);
+
+    <span class="cm">// ACT</span>
+    productService.<span class="fn">deleteById</span>(<span style="color:#c4b5fd">1L</span>);
+
+    <span class="cm">// ASSERT — verify interactions</span>
+    <span class="fn">verify</span>(productRepository, <span class="fn">times</span>(<span style="color:#c4b5fd">1</span>)).<span class="fn">findById</span>(<span style="color:#c4b5fd">1L</span>);
+    <span class="fn">verify</span>(productRepository, <span class="fn">times</span>(<span style="color:#c4b5fd">1</span>)).<span class="fn">delete</span>(product);
+}</pre>
+  </div>
+
+  <div class="ok">
+    <strong>Test untuk void method:</strong><br>
+    Karena <code>deleteById</code> tidak return apapun, kita tidak bisa <code>assertEquals</code>. Sebagai gantinya, kita pakai <code>verify()</code> untuk memastikan:<br>
+    1. <code>findById</code> dipanggil (untuk cek product ada)<br>
+    2. <code>delete</code> dipanggil (untuk benar-benar hapus)
+  </div>
+
+  <!-- Summary -->
+  <h2>Ringkasan Positive Tests</h2>
+  <table>
+    <thead><tr><th>Method</th><th>Mock Setup</th><th>Assert Strategy</th></tr></thead>
+    <tbody>
+      <tr><td><strong>findAll()</strong></td><td>thenReturn(list)</td><td>assertEquals size & data</td></tr>
+      <tr><td><strong>findById()</strong></td><td>thenReturn(Optional.of)</td><td>assertEquals fields</td></tr>
+      <tr><td><strong>save()</strong></td><td>thenReturn(saved)</td><td>assertEquals id & fields</td></tr>
+      <tr><td><strong>update()</strong></td><td>findById + save mocks</td><td>assertEquals updated fields</td></tr>
+      <tr><td><strong>deleteById()</strong></td><td>findById + doNothing</td><td>verify() interactions</td></tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:40px;padding-top:24px;border-top:2px solid var(--border);text-align:center">
+  <div style="margin-top:32px;padding:16px 24px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;text-align:center;font-size:.9rem">
+    <strong>Referensi:</strong>
+    <a href="detail-annotations-guide.html" style="color:var(--blue);text-decoration:none;font-weight:600;margin-left:12px">Panduan Anotasi</a> &nbsp;|&nbsp;
+    <a href="detail-setup-installation.html" style="color:var(--blue);text-decoration:none;font-weight:600">Setup & Instalasi</a>
+  </div>
+  <div style="margin-top:16px;padding-top:24px;border-top:2px solid var(--border);text-align:center">
+    <a href="detail-controller-negative.html" style="color:var(--red);text-decoration:none;font-weight:600">&larr; Controller Negative</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="index.html" style="color:var(--blue);text-decoration:none;font-weight:600">Slides</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="detail-service-negative.html" style="color:var(--red);text-decoration:none;font-weight:600">Selanjutnya: Negative Tests &rarr;</a>
+  </div>
+</main>
+<img src="indivara-logo.png" alt="Indivara" class="watermark">
+</body>
+</html>

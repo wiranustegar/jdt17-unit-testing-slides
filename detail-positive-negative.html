@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Positive vs Negative Testing — Unit Testing Mastery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--green:#059669;--purple:#7c3aed;--dark:#0f172a;--gray:#64748b;--red:#dc2626;--orange:#ea580c;--bg:#f8fafc;--card:#fff;--border:#e2e8f0}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);line-height:1.7}
+.topnav{background:var(--dark);padding:14px 32px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.topnav a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+.topnav a:hover{color:#fff}
+.topnav .sep{color:rgba(255,255,255,.3)}
+.topnav .cur{color:#fff;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:2.2rem;font-weight:800;margin-bottom:8px}
+h2{font-size:1.5rem;font-weight:700;margin:40px 0 16px;padding-top:24px;border-top:2px solid var(--border)}
+h3{font-size:1.15rem;font-weight:600;margin:24px 0 10px}
+p{margin-bottom:16px;color:#334155}
+.lead{font-size:1.1rem;color:var(--gray);margin-bottom:32px}
+.badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+pre{background:var(--dark);color:#e2e8f0;border-radius:12px;padding:24px;overflow-x:auto;margin:16px 0 24px;font-family:'JetBrains Mono',monospace;font-size:.85rem;line-height:1.8;position:relative}
+pre .label{position:absolute;top:8px;right:12px;font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:6px;letter-spacing:.5px}
+.kw{color:#93c5fd}.ty{color:#67e8f9}.st{color:#86efac}.cm{color:#64748b;font-style:italic}.an{color:#fdba74}.fn{color:#fde68a}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px 24px;margin:20px 0}
+.warn{background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:20px 24px;margin:20px 0}
+.ok{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:12px;padding:20px 24px;margin:20px 0}
+.err{background:#fef2f2;border:1px solid #fca5a5;border-radius:12px;padding:20px 24px;margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th{background:var(--dark);color:#fff;padding:12px 16px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
+td{padding:12px 16px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}}
+.scenario-card{border-radius:16px;padding:24px;border:2px solid}
+.scenario-card h4{font-size:1.1rem;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.scenario-card .desc{font-size:.95rem;margin-bottom:12px}
+.vs-divider{text-align:center;font-size:2rem;font-weight:900;color:var(--gray);padding:10px 0}
+.anatomy-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+.anatomy-table td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+.anatomy-table td:first-child{font-family:'JetBrains Mono',monospace;font-size:.82rem;white-space:nowrap;width:40%;color:var(--dark);font-weight:500}
+.anatomy-table tr:last-child td{border-bottom:none}
+.watermark{position:fixed;bottom:24px;right:28px;opacity:.06;filter:invert(1);pointer-events:none;z-index:50;width:20vw;min-width:180px;height:auto}
+@media print{.watermark{position:fixed;bottom:10px;right:10px;opacity:.1}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">&larr; Kembali ke Slides</a>
+  <span class="sep">/</span>
+  <span class="cur">Positive vs Negative Testing</span>
+</nav>
+
+<main>
+  <div class="badge" style="background:rgba(37,99,235,.1);color:var(--blue);border:1px solid rgba(37,99,235,.2)">Module 1</div>
+  <h1>Positive vs Negative Testing</h1>
+  <p class="lead">Dua sisi dari mata uang yang sama — keduanya WAJIB ada di setiap fitur yang kalian buat.</p>
+
+  <!-- Comparison Table -->
+  <table>
+    <thead><tr><th></th><th style="color:#86efac">Positive (Happy Path)</th><th style="color:#fca5a5">Negative (Unhappy Path)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Tujuan</strong></td><td>Memastikan code <strong>bisa bekerja</strong> dengan input valid</td><td>Memastikan code <strong>menangani error</strong> dengan benar</td></tr>
+      <tr><td><strong>Input</strong></td><td>Data yang benar dan lengkap</td><td>Data kosong, null, invalid, edge case</td></tr>
+      <tr><td><strong>Expected</strong></td><td>Sukses (200, object returned, dll)</td><td>Error yang terkontrol (400, 404, exception)</td></tr>
+      <tr><td><strong>Analogi</strong></td><td>Mobil bisa jalan dengan baik</td><td>Airbag keluar saat kecelakaan</td></tr>
+      <tr><td><strong>Mindset</strong></td><td>"Apakah ini bisa bekerja?"</td><td>"Apakah ini tahan banting?"</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Production Code Context -->
+  <h2>Analogi: Sistem Login — End to End</h2>
+  <p>Sebelum melihat test-nya, kita harus tahu dulu <strong>production code</strong> yang akan di-test:</p>
+
+  <pre><span class="label" style="background:rgba(124,58,237,.2);color:#c4b5fd">AuthService.java (Production Code)</span>
+<span class="an">@Service</span>
+<span class="kw">public class</span> <span class="ty">AuthService</span> {
+
+    <span class="kw">private final</span> <span class="ty">UserRepository</span> userRepository;
+    <span class="kw">private final</span> <span class="ty">PasswordEncoder</span> passwordEncoder;
+
+    <span class="kw">public</span> <span class="ty">LoginResponse</span> <span class="fn">login</span>(<span class="ty">LoginRequest</span> request) {
+        <span class="ty">User</span> user = userRepository
+            .<span class="fn">findByUsername</span>(request.<span class="fn">getUsername</span>())
+            .<span class="fn">orElseThrow</span>(() -&gt; <span class="kw">new</span> <span class="ty">AuthenticationException</span>(<span class="st">"User not found"</span>));
+
+        <span class="kw">if</span> (!passwordEncoder.<span class="fn">matches</span>(request.<span class="fn">getPassword</span>(), user.<span class="fn">getPassword</span>())) {
+            <span class="kw">throw new</span> <span class="ty">AuthenticationException</span>(<span class="st">"Invalid password"</span>);
+        }
+
+        <span class="ty">String</span> token = <span class="fn">generateToken</span>(user);
+        <span class="kw">return new</span> <span class="ty">LoginResponse</span>(<span class="kw">true</span>, token);
+    }
+}</pre>
+
+  <p>Dan ini <strong>test class setup</strong> — dari sinilah <code>authService</code> berasal:</p>
+
+  <pre><span class="label" style="background:rgba(37,99,235,.2);color:#93c5fd">AuthServiceTest.java (Test Setup)</span>
+<span class="an">@ExtendWith</span>(<span class="ty">MockitoExtension</span>.<span class="kw">class</span>)
+<span class="kw">class</span> <span class="ty">AuthServiceTest</span> {
+
+    <span class="an">@Mock</span>
+    <span class="kw">private</span> <span class="ty">UserRepository</span> userRepository;       <span class="cm">// tiruan repository</span>
+
+    <span class="an">@Mock</span>
+    <span class="kw">private</span> <span class="ty">PasswordEncoder</span> passwordEncoder;     <span class="cm">// tiruan encoder</span>
+
+    <span class="an">@InjectMocks</span>
+    <span class="kw">private</span> <span class="ty">AuthService</span> authService;             <span class="cm">// instance ASLI + mock di-inject</span>
+
+    <span class="cm">// authService di atas INILAH yang dipakai di test method di bawah</span>
+}</pre>
+
+  <p>Sekarang lihat kedua test-nya — perhatikan <code>authService</code> berasal dari <code>@InjectMocks</code> di atas:</p>
+
+  <div class="grid-2">
+    <div class="scenario-card" style="background:rgba(5,150,105,.03);border-color:rgba(5,150,105,.3)">
+      <h4><span style="color:var(--green);font-size:1.3rem">&#10004;</span> Positive Test</h4>
+      <div class="desc">User memasukkan username dan password yang <strong>benar</strong></div>
+      <pre style="font-size:.8rem;padding:16px;margin:0"><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">login_WithValidCredentials_ShouldSucceed</span>() {
+    <span class="cm">// Arrange — siapkan mock behavior</span>
+    <span class="ty">LoginRequest</span> req = <span class="kw">new</span> <span class="ty">LoginRequest</span>(
+        <span class="st">"john"</span>, <span class="st">"correct_password"</span>);
+    <span class="ty">User</span> user = <span class="kw">new</span> <span class="ty">User</span>(<span class="st">"john"</span>, <span class="st">"hashed_pw"</span>);
+    <span class="fn">when</span>(userRepository.<span class="fn">findByUsername</span>(<span class="st">"john"</span>))
+        .<span class="fn">thenReturn</span>(<span class="ty">Optional</span>.<span class="fn">of</span>(user));
+    <span class="fn">when</span>(passwordEncoder.<span class="fn">matches</span>(
+        <span class="st">"correct_password"</span>, <span class="st">"hashed_pw"</span>))
+        .<span class="fn">thenReturn</span>(<span class="kw">true</span>);
+
+    <span class="cm">// Act</span>
+    <span class="ty">LoginResponse</span> res = authService.<span class="fn">login</span>(req);
+
+    <span class="cm">// Assert</span>
+    <span class="fn">assertTrue</span>(res.<span class="fn">isSuccess</span>());
+    <span class="fn">assertNotNull</span>(res.<span class="fn">getToken</span>());
+}</pre>
+    </div>
+    <div class="scenario-card" style="background:rgba(220,38,38,.03);border-color:rgba(220,38,38,.3)">
+      <h4><span style="color:var(--red);font-size:1.3rem">&#10008;</span> Negative Test</h4>
+      <div class="desc">User memasukkan password yang <strong>salah</strong></div>
+      <pre style="font-size:.8rem;padding:16px;margin:0"><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">login_WithWrongPassword_ShouldFail</span>() {
+    <span class="cm">// Arrange — password tidak cocok</span>
+    <span class="ty">LoginRequest</span> req = <span class="kw">new</span> <span class="ty">LoginRequest</span>(
+        <span class="st">"john"</span>, <span class="st">"wrong_password"</span>);
+    <span class="ty">User</span> user = <span class="kw">new</span> <span class="ty">User</span>(<span class="st">"john"</span>, <span class="st">"hashed_pw"</span>);
+    <span class="fn">when</span>(userRepository.<span class="fn">findByUsername</span>(<span class="st">"john"</span>))
+        .<span class="fn">thenReturn</span>(<span class="ty">Optional</span>.<span class="fn">of</span>(user));
+    <span class="fn">when</span>(passwordEncoder.<span class="fn">matches</span>(
+        <span class="st">"wrong_password"</span>, <span class="st">"hashed_pw"</span>))
+        .<span class="fn">thenReturn</span>(<span class="kw">false</span>);  <span class="cm">// tidak cocok!</span>
+
+    <span class="cm">// Act & Assert</span>
+    <span class="fn">assertThrows</span>(
+        <span class="ty">AuthenticationException</span>.<span class="kw">class</span>,
+        () -&gt; authService.<span class="fn">login</span>(req));
+}</pre>
+    </div>
+  </div>
+
+  <div class="info">
+    <strong>Dari mana setiap variable:</strong><br>
+    &bull; <code>authService</code> &larr; field <code>@InjectMocks</code> di test class (instance asli AuthService)<br>
+    &bull; <code>userRepository</code> &larr; field <code>@Mock</code> di test class (tiruan)<br>
+    &bull; <code>passwordEncoder</code> &larr; field <code>@Mock</code> di test class (tiruan)<br>
+    &bull; <code>req</code>, <code>user</code> &larr; variable lokal yang kita buat di ARRANGE
+  </div>
+
+  <!-- More Negative Scenarios -->
+  <h2>Satu Fitur, Banyak Negative Tests</h2>
+  <p>Untuk satu fitur <strong>Login</strong> saja, ada banyak negative scenario yang harus di-test:</p>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>#</th><th>Scenario</th><th>Expected</th><th>Tipe</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Username & password benar</td><td>Login berhasil, return token</td><td><span style="color:var(--green);font-weight:600">Positive</span></td></tr>
+        <tr><td>2</td><td>Password salah</td><td>Throw AuthException</td><td><span style="color:var(--red);font-weight:600">Negative</span></td></tr>
+        <tr><td>3</td><td>Username tidak terdaftar</td><td>Throw UserNotFoundException</td><td><span style="color:var(--red);font-weight:600">Negative</span></td></tr>
+        <tr><td>4</td><td>Username kosong (empty string)</td><td>Throw ValidationException</td><td><span style="color:var(--red);font-weight:600">Negative</span></td></tr>
+        <tr><td>5</td><td>Password null</td><td>Throw ValidationException</td><td><span style="color:var(--red);font-weight:600">Negative</span></td></tr>
+        <tr><td>6</td><td>Akun terkunci (locked)</td><td>Throw AccountLockedException</td><td><span style="color:var(--red);font-weight:600">Negative</span></td></tr>
+        <tr><td>7</td><td>Login gagal 5x berturut-turut</td><td>Akun terkunci</td><td><span style="color:var(--red);font-weight:600">Negative</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>Perhatikan:</strong> Dari 7 scenario, hanya <strong>1 yang positive</strong> dan <strong>6 yang negative</strong>. Ini normal! Dalam real-world application, negative tests biasanya <strong>lebih banyak</strong> dari positive tests, karena ada banyak hal yang bisa salah.
+  </div>
+
+  <!-- CRUD Example -->
+  <h2>Contoh: CRUD Product API</h2>
+  <p>Berikut pemetaan positive &amp; negative test untuk operasi CRUD:</p>
+
+  <h3>CREATE (POST)</h3>
+  <div class="grid-2">
+    <div class="ok">
+      <strong>&#10004; Positive</strong><br>
+      Data valid &rarr; 201 Created
+    </div>
+    <div class="err">
+      <strong>&#10008; Negative</strong><br>
+      &bull; Nama kosong &rarr; 400<br>
+      &bull; Harga negatif &rarr; 400<br>
+      &bull; JSON invalid &rarr; 400<br>
+      &bull; Duplikat nama &rarr; 409
+    </div>
+  </div>
+
+  <h3>READ (GET by ID)</h3>
+  <div class="grid-2">
+    <div class="ok">
+      <strong>&#10004; Positive</strong><br>
+      ID ada &rarr; 200 OK + product
+    </div>
+    <div class="err">
+      <strong>&#10008; Negative</strong><br>
+      &bull; ID tidak ada &rarr; 404<br>
+      &bull; ID format salah &rarr; 400
+    </div>
+  </div>
+
+  <h3>UPDATE (PUT)</h3>
+  <div class="grid-2">
+    <div class="ok">
+      <strong>&#10004; Positive</strong><br>
+      ID ada + data valid &rarr; 200 OK
+    </div>
+    <div class="err">
+      <strong>&#10008; Negative</strong><br>
+      &bull; ID tidak ada &rarr; 404<br>
+      &bull; Data invalid &rarr; 400
+    </div>
+  </div>
+
+  <h3>DELETE</h3>
+  <div class="grid-2">
+    <div class="ok">
+      <strong>&#10004; Positive</strong><br>
+      ID ada &rarr; 204 No Content
+    </div>
+    <div class="err">
+      <strong>&#10008; Negative</strong><br>
+      &bull; ID tidak ada &rarr; 404
+    </div>
+  </div>
+
+  <!-- Golden Rule -->
+  <h2>Golden Rule</h2>
+  <div class="info" style="text-align:center;font-size:1.2rem;padding:32px">
+    <strong>Setiap positive test harus punya <span style="color:var(--red)">minimal 1 negative test</span> sebagai pasangannya.</strong><br><br>
+    <span style="font-size:.95rem;color:var(--gray)">Code yang hanya di-test happy path-nya = code yang menunggu untuk meledak di production.</span>
+  </div>
+
+  <div style="margin-top:40px;padding-top:24px;border-top:2px solid var(--border);text-align:center">
+    <a href="detail-aaa-pattern.html" style="color:var(--blue);text-decoration:none;font-weight:600">&larr; Sebelumnya</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="index.html" style="color:var(--blue);text-decoration:none;font-weight:600">Slides</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="detail-controller-positive.html" style="color:var(--blue);text-decoration:none;font-weight:600">Selanjutnya: Controller Tests &rarr;</a>
+  </div>
+</main>
+<img src="indivara-logo.png" alt="Indivara" class="watermark">
+</body>
+</html>

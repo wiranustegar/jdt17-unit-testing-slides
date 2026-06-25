@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controller Negative Tests — Unit Testing Mastery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--green:#059669;--purple:#7c3aed;--dark:#0f172a;--gray:#64748b;--red:#dc2626;--orange:#ea580c;--bg:#f8fafc;--card:#fff;--border:#e2e8f0}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);line-height:1.7}
+.topnav{background:var(--dark);padding:14px 32px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.topnav a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+.topnav a:hover{color:#fff}
+.topnav .sep{color:rgba(255,255,255,.3)}
+.topnav .cur{color:#fff;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:2.2rem;font-weight:800;margin-bottom:8px}
+h2{font-size:1.5rem;font-weight:700;margin:40px 0 16px;padding-top:24px;border-top:2px solid var(--border)}
+h3{font-size:1.15rem;font-weight:600;margin:24px 0 10px}
+p{margin-bottom:16px;color:#334155}
+.lead{font-size:1.1rem;color:var(--gray);margin-bottom:32px}
+.badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+pre{background:var(--dark);color:#e2e8f0;border-radius:12px;padding:24px;overflow-x:auto;margin:16px 0 24px;font-family:'JetBrains Mono',monospace;font-size:.84rem;line-height:1.8;position:relative}
+pre .label{position:absolute;top:8px;right:12px;font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:6px;letter-spacing:.5px}
+.kw{color:#93c5fd}.ty{color:#67e8f9}.st{color:#86efac}.cm{color:#64748b;font-style:italic}.an{color:#fdba74}.fn{color:#fde68a}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin:20px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px 24px;margin:20px 0}
+.warn{background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:20px 24px;margin:20px 0}
+.err{background:#fef2f2;border:1px solid #fca5a5;border-radius:12px;padding:20px 24px;margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th{background:var(--dark);color:#fff;padding:12px 16px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
+td{padding:12px 16px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.test-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:12px 12px 0 0;font-weight:700}
+.test-body{border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:0;margin-bottom:24px}
+.test-body pre{border-radius:0 0 12px 12px;margin:0}
+.http-tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.75rem;font-weight:700;font-family:'JetBrains Mono',monospace}
+.watermark{position:fixed;bottom:24px;right:28px;opacity:.06;filter:invert(1);pointer-events:none;z-index:50;width:20vw;min-width:180px;height:auto}
+@media print{.watermark{position:fixed;bottom:10px;right:10px;opacity:.1}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">&larr; Kembali ke Slides</a>
+  <span class="sep">/</span>
+  <span class="cur">Module 2: Controller — Negative Tests</span>
+</nav>
+
+<main>
+  <div class="badge" style="background:rgba(220,38,38,.1);color:var(--red);border:1px solid rgba(220,38,38,.2)">Module 2 — Negative</div>
+  <h1>&#10008; Controller — Negative Tests</h1>
+  <p class="lead">Testing Unhappy Path: Ketika input salah, data tidak ditemukan, atau sistem menerima hal yang tidak diharapkan.</p>
+
+  <div class="warn">
+    <strong>Kenapa Negative Test Penting?</strong><br>
+    Production itu kejam. User akan mengirim data kosong, ID yang tidak ada, JSON yang rusak, dan hal-hal lain yang tidak kita duga. Negative test memastikan aplikasi <strong>menangani semua error dengan graceful</strong>, bukan crash.
+  </div>
+
+  <!-- Test Setup Reminder -->
+  <div class="info">
+    <strong>Pengingat — Test class yang sama:</strong> Semua negative test di bawah berada di class <code>ProductControllerTest</code> yang sama dengan positive test. Setup-nya tetap:
+    <pre style="font-size:.8rem;padding:14px;margin:10px 0 0;line-height:1.7">
+<span class="an">@WebMvcTest</span>(<span class="ty">ProductController</span>.<span class="kw">class</span>)
+<span class="kw">class</span> <span class="ty">ProductControllerTest</span> {
+    <span class="an">@Autowired</span> <span class="kw">private</span> <span class="ty">MockMvc</span> mockMvc;
+    <span class="an">@MockBean</span>  <span class="kw">private</span> <span class="ty">ProductService</span> productService;
+    <span class="an">@Autowired</span> <span class="kw">private</span> <span class="ty">ObjectMapper</span> objectMapper;
+}</pre>
+    <p style="margin:8px 0 0;font-size:.85rem">Lihat <a href="detail-controller-positive.html" style="color:var(--blue)">halaman Positive Tests</a> untuk penjelasan detail setiap variable.</p>
+  </div>
+
+  <!-- Prerequisite: Exception Handler -->
+  <h2>Prerequisite: Global Exception Handler</h2>
+  <p>Agar controller bisa return error response yang proper (bukan stack trace), kita butuh exception handler:</p>
+  <pre><span class="label" style="background:rgba(220,38,38,.2);color:#fca5a5">GlobalExceptionHandler.java</span>
+<span class="an">@RestControllerAdvice</span>
+<span class="kw">public class</span> <span class="ty">GlobalExceptionHandler</span> {
+
+    <span class="an">@ExceptionHandler</span>(<span class="ty">ProductNotFoundException</span>.<span class="kw">class</span>)
+    <span class="kw">public</span> <span class="ty">ResponseEntity</span>&lt;<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt;&gt;
+            <span class="fn">handleNotFound</span>(<span class="ty">ProductNotFoundException</span> ex) {
+        <span class="kw">return</span> <span class="ty">ResponseEntity</span>
+            .<span class="fn">status</span>(<span class="ty">HttpStatus</span>.NOT_FOUND)
+            .<span class="fn">body</span>(<span class="ty">Map</span>.<span class="fn">of</span>(<span class="st">"error"</span>, ex.<span class="fn">getMessage</span>()));
+    }
+
+    <span class="an">@ExceptionHandler</span>(<span class="ty">MethodArgumentNotValidException</span>.<span class="kw">class</span>)
+    <span class="kw">public</span> <span class="ty">ResponseEntity</span>&lt;<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt;&gt;
+            <span class="fn">handleValidation</span>(<span class="ty">MethodArgumentNotValidException</span> ex) {
+        <span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">String</span>&gt; errors = <span class="kw">new</span> <span class="ty">HashMap</span>&lt;&gt;();
+        ex.<span class="fn">getBindingResult</span>().<span class="fn">getFieldErrors</span>()
+            .<span class="fn">forEach</span>(e -&gt; errors.<span class="fn">put</span>(
+                e.<span class="fn">getField</span>(), e.<span class="fn">getDefaultMessage</span>()));
+        <span class="kw">return</span> <span class="ty">ResponseEntity</span>.<span class="fn">badRequest</span>().<span class="fn">body</span>(errors);
+    }
+}</pre>
+
+  <!-- Test 5 -->
+  <h2>Test 5: GET by ID — Not Found (404)</h2>
+  <div class="test-header" style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2)">
+    <span class="http-tag" style="background:rgba(220,38,38,.15);color:var(--red)">GET</span>
+    <span>/api/products/999 &rarr; 404 Not Found</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">getProductById_WhenNotExists_ShouldReturn404</span>() <span class="kw">throws</span> <span class="ty">Exception</span> {
+    <span class="cm">// ARRANGE — service melempar exception</span>
+    <span class="fn">when</span>(productService.<span class="fn">findById</span>(<span style="color:#c4b5fd">999L</span>))
+            .<span class="fn">thenThrow</span>(<span class="kw">new</span> <span class="ty">ProductNotFoundException</span>(
+                <span class="st">"Product not found with id: 999"</span>));
+
+    <span class="cm">// ACT & ASSERT</span>
+    mockMvc.<span class="fn">perform</span>(<span class="fn">get</span>(<span class="st">"/api/products/999"</span>))
+            .<span class="fn">andExpect</span>(<span class="fn">status</span>().<span class="fn">isNotFound</span>())              <span class="cm">// HTTP 404</span>
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.error"</span>)
+                .<span class="fn">value</span>(<span class="st">"Product not found with id: 999"</span>));
+}</pre>
+  </div>
+
+  <div class="err">
+    <strong>Pola Negative Test di Controller:</strong><br>
+    1. <strong>ARRANGE</strong>: Konfigurasi mock untuk <code>thenThrow()</code> — bukan <code>thenReturn()</code><br>
+    2. <strong>ASSERT</strong>: Cek HTTP status = error code (400, 404, dll)<br>
+    3. <strong>ASSERT</strong>: Cek error message di response body
+  </div>
+
+  <!-- Test 6 -->
+  <h2>Test 6: POST — Empty Name (400)</h2>
+  <div class="test-header" style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2)">
+    <span class="http-tag" style="background:rgba(37,99,235,.15);color:var(--blue)">POST</span>
+    <span>/api/products (nama kosong) &rarr; 400 Bad Request</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">createProduct_WithEmptyName_ShouldReturn400</span>() <span class="kw">throws</span> <span class="ty">Exception</span> {
+    <span class="cm">// ARRANGE — product tanpa nama (violates @NotBlank)</span>
+    <span class="ty">Product</span> invalid = <span class="kw">new</span> <span class="ty">Product</span>(<span class="kw">null</span>, <span class="st">""</span>, <span style="color:#c4b5fd">500000.0</span>);
+
+    <span class="cm">// ACT & ASSERT</span>
+    mockMvc.<span class="fn">perform</span>(<span class="fn">post</span>(<span class="st">"/api/products"</span>)
+                    .<span class="fn">contentType</span>(<span class="ty">MediaType</span>.APPLICATION_JSON)
+                    .<span class="fn">content</span>(objectMapper.<span class="fn">writeValueAsString</span>(invalid)))
+            .<span class="fn">andExpect</span>(<span class="fn">status</span>().<span class="fn">isBadRequest</span>())        <span class="cm">// HTTP 400</span>
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.name"</span>).<span class="fn">exists</span>()); <span class="cm">// error field</span>
+}</pre>
+  </div>
+
+  <div class="info">
+    <strong>Perhatikan:</strong> Di test ini kita <strong>tidak perlu mock service</strong> karena request ditolak oleh <code>@Valid</code> <em>sebelum</em> sampai ke service. Spring validation menangkap error ini di level controller.
+  </div>
+
+  <!-- Test 7 -->
+  <h2>Test 7: POST — Null Price (400)</h2>
+  <div class="test-header" style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2)">
+    <span class="http-tag" style="background:rgba(37,99,235,.15);color:var(--blue)">POST</span>
+    <span>/api/products (harga null) &rarr; 400 Bad Request</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">createProduct_WithNullPrice_ShouldReturn400</span>() <span class="kw">throws</span> <span class="ty">Exception</span> {
+    <span class="cm">// ARRANGE</span>
+    <span class="ty">Product</span> invalid = <span class="kw">new</span> <span class="ty">Product</span>(<span class="kw">null</span>, <span class="st">"Keyboard"</span>, <span class="kw">null</span>);
+
+    <span class="cm">// ACT & ASSERT</span>
+    mockMvc.<span class="fn">perform</span>(<span class="fn">post</span>(<span class="st">"/api/products"</span>)
+                    .<span class="fn">contentType</span>(<span class="ty">MediaType</span>.APPLICATION_JSON)
+                    .<span class="fn">content</span>(objectMapper.<span class="fn">writeValueAsString</span>(invalid)))
+            .<span class="fn">andExpect</span>(<span class="fn">status</span>().<span class="fn">isBadRequest</span>())
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.price"</span>).<span class="fn">exists</span>());
+}</pre>
+  </div>
+
+  <!-- Test 8 -->
+  <h2>Test 8: DELETE — Not Found (404)</h2>
+  <div class="test-header" style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2)">
+    <span class="http-tag" style="background:rgba(220,38,38,.15);color:var(--red)">DELETE</span>
+    <span>/api/products/999 &rarr; 404 Not Found</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">deleteProduct_WhenNotExists_ShouldReturn404</span>() <span class="kw">throws</span> <span class="ty">Exception</span> {
+    <span class="cm">// ARRANGE — service throws ketika ID tidak ada</span>
+    <span class="fn">doThrow</span>(<span class="kw">new</span> <span class="ty">ProductNotFoundException</span>(
+            <span class="st">"Product not found with id: 999"</span>))
+        .<span class="fn">when</span>(productService).<span class="fn">deleteById</span>(<span style="color:#c4b5fd">999L</span>);
+
+    <span class="cm">// ACT & ASSERT</span>
+    mockMvc.<span class="fn">perform</span>(<span class="fn">delete</span>(<span class="st">"/api/products/999"</span>))
+            .<span class="fn">andExpect</span>(<span class="fn">status</span>().<span class="fn">isNotFound</span>())
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.error"</span>)
+                .<span class="fn">value</span>(<span class="st">"Product not found with id: 999"</span>));
+}</pre>
+  </div>
+
+  <div class="info">
+    <strong>doThrow vs thenThrow:</strong><br>
+    &bull; <code>when(x.method()).thenThrow()</code> — untuk method yang <strong>return value</strong><br>
+    &bull; <code>doThrow().when(x).method()</code> — untuk method yang <strong>return void</strong><br>
+    <code>deleteById</code> return void, jadi kita pakai <code>doThrow()</code>.
+  </div>
+
+  <!-- Test 9 -->
+  <h2>Test 9: POST — Invalid JSON Body (400)</h2>
+  <div class="test-header" style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.2)">
+    <span class="http-tag" style="background:rgba(37,99,235,.15);color:var(--blue)">POST</span>
+    <span>/api/products (JSON rusak) &rarr; 400 Bad Request</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">createProduct_WithInvalidJson_ShouldReturn400</span>() <span class="kw">throws</span> <span class="ty">Exception</span> {
+    <span class="cm">// ARRANGE — kirim JSON yang rusak/malformed</span>
+    <span class="ty">String</span> badJson = <span class="st">"{ invalid json }"</span>;
+
+    <span class="cm">// ACT & ASSERT</span>
+    mockMvc.<span class="fn">perform</span>(<span class="fn">post</span>(<span class="st">"/api/products"</span>)
+                    .<span class="fn">contentType</span>(<span class="ty">MediaType</span>.APPLICATION_JSON)
+                    .<span class="fn">content</span>(badJson))
+            .<span class="fn">andExpect</span>(<span class="fn">status</span>().<span class="fn">isBadRequest</span>());  <span class="cm">// HTTP 400</span>
+}</pre>
+  </div>
+
+  <div class="warn">
+    <strong>Scenario ini sering terlupakan!</strong><br>
+    Banyak developer hanya test dengan data valid dan data invalid (kosong/null). Tapi bagaimana kalau client mengirim <strong>JSON yang rusak</strong> (bukan JSON sama sekali)? Test ini memastikan Spring bisa handle malformed request body.
+  </div>
+
+  <!-- Test 10: pasangan untuk GET All -->
+  <h2>Test 10: GET All — List Kosong (Edge Case)</h2>
+  <div class="test-header" style="background:rgba(234,88,12,.08);border:1px solid rgba(234,88,12,.2)">
+    <span class="http-tag" style="background:rgba(234,88,12,.15);color:var(--orange)">GET</span>
+    <span>/api/products (database kosong) &rarr; 200 OK + <code>[]</code> (bukan null!)</span>
+  </div>
+  <div class="test-body">
+    <pre>
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">getAllProducts_WhenNoProducts_ShouldReturnEmptyList</span>() <span class="kw">throws</span> <span class="ty">Exception</span> {
+    <span class="cm">// ARRANGE — service mengembalikan list kosong</span>
+    <span class="fn">when</span>(productService.<span class="fn">findAll</span>()).<span class="fn">thenReturn</span>(<span class="ty">Collections</span>.<span class="fn">emptyList</span>());
+
+    <span class="cm">// ACT & ASSERT</span>
+    mockMvc.<span class="fn">perform</span>(<span class="fn">get</span>(<span class="st">"/api/products"</span>))
+            .<span class="fn">andExpect</span>(<span class="fn">status</span>().<span class="fn">isOk</span>())               <span class="cm">// tetap 200 OK</span>
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$"</span>).<span class="fn">isArray</span>())          <span class="cm">// body = array</span>
+            .<span class="fn">andExpect</span>(<span class="fn">jsonPath</span>(<span class="st">"$.size()"</span>).<span class="fn">value</span>(<span style="color:#c4b5fd">0</span>)); <span class="cm">// array kosong, BUKAN null</span>
+}</pre>
+  </div>
+
+  <div class="warn">
+    <strong>Kenapa ini pasangan dari <code>getAllProducts</code> (positive)?</strong><br>
+    Positive test mengecek "ada data &rarr; 200 + list". Tapi bagaimana kalau <strong>belum ada produk sama sekali</strong>? Endpoint harus tetap balas <strong>200 OK</strong> dengan array kosong <code>[]</code> — <strong>bukan</strong> 404, dan <strong>bukan</strong> <code>null</code>. Kalau balas <code>null</code>, client yang memanggil <code>.length</code> / <code>.map()</code> akan error.<br><br>
+    Ini <strong>pasangan langsung</strong> dari <code>findAll_WhenNoProducts_ShouldReturnEmptyList</code> di <a href="detail-service-negative.html" style="color:var(--purple)">Module 3 (Service)</a> &mdash; konsep yang sama, diuji di dua layer berbeda.
+  </div>
+
+  <!-- Summary -->
+  <h2>Ringkasan Negative Tests</h2>
+  <table>
+    <thead><tr><th>Test</th><th>Scenario</th><th>HTTP Status</th><th>Penyebab</th></tr></thead>
+    <tbody>
+      <tr><td>GET /999</td><td>ID tidak ada</td><td style="color:var(--red);font-weight:600">404</td><td>Service throws NotFoundException</td></tr>
+      <tr><td>POST (empty name)</td><td>Validasi gagal</td><td style="color:var(--red);font-weight:600">400</td><td>@Valid + @NotBlank</td></tr>
+      <tr><td>POST (null price)</td><td>Validasi gagal</td><td style="color:var(--red);font-weight:600">400</td><td>@Valid + @NotNull</td></tr>
+      <tr><td>DELETE /999</td><td>ID tidak ada</td><td style="color:var(--red);font-weight:600">404</td><td>Service throws NotFoundException</td></tr>
+      <tr><td>POST (bad JSON)</td><td>JSON malformed</td><td style="color:var(--red);font-weight:600">400</td><td>Jackson parse error</td></tr>
+      <tr><td>GET (kosong)</td><td>Belum ada produk</td><td style="color:var(--orange);font-weight:600">200 + []</td><td>Service return empty list</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Pattern Summary -->
+  <h2>Pola Umum Negative Test Controller</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Kategori Error</th><th>Cara Mock</th><th>Yang Di-assert</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Not Found</strong></td><td><code>thenThrow(NotFoundException)</code></td><td>status 404 + error message</td></tr>
+        <tr><td><strong>Validation Error</strong></td><td>Tidak perlu mock (Spring handles)</td><td>status 400 + field errors</td></tr>
+        <tr><td><strong>Malformed Input</strong></td><td>Tidak perlu mock (Spring handles)</td><td>status 400</td></tr>
+        <tr><td><strong>Business Rule Error</strong></td><td><code>thenThrow(IllegalArgumentException)</code></td><td>status 400/422 + error message</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pairing Matrix -->
+  <h2>&#128279; Peta Pasangan: Positive &harr; Negative</h2>
+  <div class="ok" style="background:#ecfdf5;border-color:#6ee7b7">
+    <strong>Golden Rule:</strong> setiap positive test punya minimal 1 negative/edge test sebagai pasangannya. Berikut buktinya untuk <code>ProductControllerTest</code> &mdash; <strong>tidak ada happy path yang dibiarkan sendirian</strong>:
+  </div>
+  <table>
+    <thead><tr><th>Endpoint</th><th>&#10004; Positive</th><th>&#10008; Negative / Edge (pasangan)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>GET</strong> /api/products</td>
+        <td><code>getAllProducts_ShouldReturnListOfProducts</code> &rarr; 200 + list</td>
+        <td><code>getAllProducts_WhenNoProducts_ShouldReturnEmptyList</code> &rarr; <span style="color:var(--orange);font-weight:600">200 + []</span></td>
+      </tr>
+      <tr>
+        <td><strong>GET</strong> /api/products/{id}</td>
+        <td><code>getProductById_WhenExists_ShouldReturnProduct</code> &rarr; 200</td>
+        <td><code>getProductById_WhenNotExists_ShouldReturn404</code> &rarr; <span style="color:var(--red);font-weight:600">404</span></td>
+      </tr>
+      <tr>
+        <td><strong>POST</strong> /api/products</td>
+        <td><code>createProduct_WithValidData_ShouldReturn201</code> &rarr; 201</td>
+        <td><code>WithEmptyName</code> / <code>WithNullPrice</code> / <code>WithInvalidJson</code> &rarr; <span style="color:var(--red);font-weight:600">400</span></td>
+      </tr>
+      <tr>
+        <td><strong>DELETE</strong> /api/products/{id}</td>
+        <td><code>deleteProduct_WhenExists_ShouldReturn204</code> &rarr; 204</td>
+        <td><code>deleteProduct_WhenNotExists_ShouldReturn404</code> &rarr; <span style="color:var(--red);font-weight:600">404</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="info">
+    <strong>4 positive &rarr; 4 baris pasangan, 0 yang yatim.</strong> Pola yang sama persis dipakai di Module 3 (Service): setiap method punya happy path + counterpart-nya. Inilah yang membuat materi <strong>nyambung</strong> dari konsep (Module 1) &rarr; Controller (Module 2) &rarr; Service (Module 3).
+  </div>
+
+  <div style="margin-top:32px;padding:16px 24px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;text-align:center;font-size:.9rem">
+    <strong>Referensi:</strong>
+    <a href="detail-annotations-guide.html" style="color:var(--blue);text-decoration:none;font-weight:600;margin-left:12px">Panduan Anotasi</a> &nbsp;|&nbsp;
+    <a href="detail-setup-installation.html" style="color:var(--blue);text-decoration:none;font-weight:600">Setup & Instalasi</a>
+  </div>
+  <div style="margin-top:16px;padding-top:24px;border-top:2px solid var(--border);text-align:center">
+    <a href="detail-controller-positive.html" style="color:var(--green);text-decoration:none;font-weight:600">&larr; Positive Tests</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="index.html" style="color:var(--blue);text-decoration:none;font-weight:600">Slides</a>
+    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    <a href="detail-service-positive.html" style="color:var(--purple);text-decoration:none;font-weight:600">Module 3: Service Tests &rarr;</a>
+  </div>
+</main>
+<img src="indivara-logo.png" alt="Indivara" class="watermark">
+</body>
+</html>
